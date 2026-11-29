@@ -2,7 +2,7 @@
    Do not edit by hand: change private/costs.json and re-run the script. */
 window.ARTCRAFT_PRICING = {
  "sample": false,
- "updated": "2026-11-24",
+ "updated": "2026-11-29",
  "garments": [
   {
    "id": "pc54",
@@ -40,7 +40,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "st450",
    "style": "ST450",
-   "name": "Sport-Tek Heather Contender Tee (performance)",
+   "name": "Sport-Tek PosiCharge Competitor Cotton Touch Tee (performance)",
    "category": "tee",
    "prices": [
     12.0,
@@ -69,7 +69,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "st450ls",
    "style": "ST450LS",
-   "name": "Sport-Tek Long Sleeve Heather Contender Tee (performance)",
+   "name": "Sport-Tek Long Sleeve PosiCharge Competitor Cotton Touch Tee (performance)",
    "category": "longsleeve",
    "prices": [
     14.5,

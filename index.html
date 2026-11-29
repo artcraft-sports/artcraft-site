@@ -364,6 +364,23 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .est-form .q-step + .q-step{margin-top:34px}
 .est-form .q-step legend{font-size:26px;margin-bottom:14px}
 .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fit-check{border:2px solid var(--line);border-radius:6px;padding:0 18px;margin:0 0 20px}
+.fit-check[open]{border-color:var(--navy);padding-bottom:18px}
+.fit-check summary{cursor:pointer;font-weight:600;padding:14px 0}
+.fit-check summary small{font-weight:400;color:var(--muted);font-size:15px}
+.fit-how{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin:4px 0 16px}
+.fit-how svg{width:100%;height:auto;display:block}
+.fit-how ol{margin:0;padding-left:20px;color:var(--muted);font-size:15.5px}
+.fit-how li + li{margin-top:6px}
+.fit-check .field{margin-bottom:12px}
+.fit-result{background:var(--paper);border-radius:6px;padding:14px 16px;margin:4px 0 14px}
+.fit-result strong{font:800 22px/1.1 var(--f-head);text-transform:uppercase;display:block;margin-bottom:4px}
+.fit-result p{color:var(--muted);font-size:15.5px}
+.fit-table{min-width:0;font-size:15.5px;font-variant-numeric:tabular-nums}
+.fit-table th,.fit-table td{padding:8px 10px}
+.fit-table tbody tr.hit{background:var(--navy);color:var(--white);font-weight:600}
+.fit-fine{color:var(--muted);font-size:14.5px;margin-top:10px}
+@media (max-width:560px){.fit-how{grid-template-columns:1fr}.fit-how svg{max-width:160px}}
 .est-panel{margin-top:18px}
 .est-panel[hidden]{display:none}
 .est-note{color:var(--muted);font-size:15px;margin-top:4px}
@@ -1022,6 +1039,30 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
             <div class="field"><label for="e-garment">Garment</label><select id="e-garment" name="garment"></select></div>
             <div class="field"><label for="e-qty">How many</label><input type="number" id="e-qty" name="qty" min="12" step="1" value="24" inputmode="numeric" aria-describedby="err-qty"><p class="err" id="err-qty"></p></div>
           </div>
+          <details class="fit-check" id="fit-check" hidden>
+            <summary>How will it fit? <small>Compare it to a shirt you own</small></summary>
+            <div class="fit-how">
+              <svg viewBox="0 0 200 190" role="img" aria-label="A shirt laid flat. Measure the width from armpit to armpit, and the length from the top of the shoulder to the bottom hem.">
+                <path d="M62 14 Q100 38 138 14 L186 36 L196 84 L160 92 L160 180 L40 180 L40 92 L4 84 L14 36 Z" fill="#F1F3F7" stroke="#052554" stroke-width="3" stroke-linejoin="round"></path>
+                <path d="M44 100 H156" stroke="#BB1916" stroke-width="3"></path><path d="M44 93 V107 M156 93 V107" stroke="#BB1916" stroke-width="3"></path>
+                <path d="M122 24 V176" stroke="#052554" stroke-width="3" stroke-dasharray="6 5"></path><path d="M115 24 H129 M115 176 H129" stroke="#052554" stroke-width="3"></path>
+                <text x="84" y="124" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" font-size="17" fill="#BB1916">WIDTH</text>
+                <text x="134" y="44" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" font-size="17" fill="#052554" transform="rotate(90 134 44)">LENGTH</text>
+              </svg>
+              <ol>
+                <li>Lay a shirt that fits you well flat on a table.</li>
+                <li><b>Width:</b> measure straight across the chest, from armpit to armpit.</li>
+                <li><b>Length:</b> measure from the top of the shoulder, next to the collar, down to the bottom hem.</li>
+              </ol>
+            </div>
+            <div class="two">
+              <div class="field"><label for="fit-w">Your shirt's width <span class="hint">(inches)</span></label><input type="number" id="fit-w" min="10" max="40" step="0.25" inputmode="decimal" placeholder="e.g. 21"></div>
+              <div class="field"><label for="fit-l">Your shirt's length <span class="hint">(inches, optional)</span></label><input type="number" id="fit-l" min="15" max="45" step="0.25" inputmode="decimal" placeholder="e.g. 29"></div>
+            </div>
+            <div class="fit-result" id="fit-result" aria-live="polite" hidden></div>
+            <div id="fit-table"></div>
+            <p class="fit-fine" id="fit-fine"></p>
+          </details>
           <div id="e-deco">
             <div class="pref" role="radiogroup" aria-label="Garment color" style="margin-bottom:14px">
               <label class="choice"><input type="radio" name="shade" value="light" id="e-light" checked><span><strong>White or light shirts</strong></span></label>
@@ -1125,6 +1166,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 </footer>
 
 <script src="pricing.js"></script>
+<script src="sizes.js"></script>
 <div class="mobile-cta"><a class="btn btn-gold to-quote" href="#quote">Get a Quote</a></div>
 
 <script>
@@ -1427,6 +1469,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     return head + (r.big ? " (" + r.bigLabel + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
   }
   function renderEstimate(){
+    renderFit();
     var r = computeEstimate(), m = r.method; lastEst = r;
     $("#e-deco").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
     $("#e-screen").hidden = m !== "screen"; $("#e-emb").hidden = m !== "embroidery";
@@ -1446,6 +1489,38 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     }
     $("#est-body").innerHTML = html;
     $("#q-estimate").value = estimateText(r);
+  }
+  /* ---------- Fit checker: compare a shirt you own to the selected garment ---------- */
+  var SZ = window.ARTCRAFT_SIZES || null;
+  function inches(n){
+    var w = Math.floor(n + 1e-9), f = Math.round((n - w) * 8);
+    if (f === 8) { w += 1; f = 0; }
+    var fr = { 0: "", 1: "⅛", 2: "¼", 3: "⅜", 4: "½", 5: "⅝", 6: "¾", 7: "⅞" }[f];
+    return (w || !fr ? w : "") + fr + '"';
+  }
+  function fitDiff(d, more, less){ return Math.abs(d) < 0.2 ? "the same" : inches(Math.abs(d)) + " " + (d > 0 ? more : less); }
+  function renderFit(){
+    var g = currentGarment(), d = SZ && SZ.styles[g.id], box = $("#fit-check");
+    box.hidden = !d; if (!d) return;
+    var w = parseFloat($("#fit-w").value), l = parseFloat($("#fit-l").value), hit = -1, res = $("#fit-result");
+    if (w >= 10 && w <= 40) {
+      var best = Infinity;
+      d.sizes.forEach(function(s, i){ var sc = Math.abs(s[1] - w) + (l >= 15 && l <= 45 ? Math.abs(s[2] - l) * 0.4 : 0); if (sc <= best + 1e-9) { best = sc; hit = i; } });
+      var s = d.sizes[hit], off = s[1] - w, msg;
+      if (off > 1.25 && hit === 0) msg = "Your shirt is smaller than our smallest size in this style. Ask the shop about youth or other styles.";
+      else if (off < -1.25 && hit === d.sizes.length - 1) msg = "Your shirt is bigger than our largest listed size in this style. Ask the shop about larger sizes.";
+      else msg = "This " + g.style + " is " + inches(s[1]) + " wide and " + inches(s[2]) + " long. Width is " + fitDiff(off, "wider than", "narrower than") + (Math.abs(off) < 0.2 ? " as" : "") + " your shirt" +
+        (l >= 15 && l <= 45 ? ", and length is " + fitDiff(s[2] - l, "longer", "shorter") : "") + ".";
+      if (msg.charAt(0) === "T") {
+        if (off <= -0.5 && d.sizes[hit + 1]) msg += " For more room, " + d.sizes[hit + 1][0] + " is " + inches(d.sizes[hit + 1][1]) + " wide.";
+        if (off >= 0.5 && d.sizes[hit - 1]) msg += " For a closer fit, " + d.sizes[hit - 1][0] + " is " + inches(d.sizes[hit - 1][1]) + " wide.";
+      }
+      res.innerHTML = "<strong>Closest size: " + esc(s[0]) + "</strong><p>" + esc(msg) + "</p>";
+    }
+    res.hidden = hit < 0;
+    $("#fit-table").innerHTML = '<table class="fit-table"><thead><tr><th scope="col">Size</th><th scope="col">Width</th><th scope="col">Length</th></tr></thead><tbody>' +
+      d.sizes.map(function(s, i){ return '<tr' + (i === hit ? ' class="hit"' : '') + '><th scope="row">' + esc(s[0]) + '</th><td>' + inches(s[1]) + '</td><td>' + inches(s[2]) + '</td></tr>'; }).join("") + '</tbody></table>';
+    $("#fit-fine").textContent = (d.fit ? d.fit + " " : "") + SZ.note;
   }
   form.addEventListener("input", renderEstimate);
   form.addEventListener("change", renderEstimate);
