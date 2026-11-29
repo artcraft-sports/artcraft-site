@@ -103,6 +103,69 @@ window.ARTCRAFT_PRICING = {
    "prices": null
   },
   {
+   "id": "pc54y",
+   "style": "PC54Y",
+   "name": "Port & Company Youth Core Cotton Tee",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "pc61y",
+   "style": "PC61Y",
+   "name": "Port & Company Youth Essential Tee",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "dt6000y",
+   "style": "DT6000Y",
+   "name": "District Youth Very Important Tee (soft blend)",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "yst450",
+   "style": "YST450",
+   "name": "Sport-Tek Youth PosiCharge Competitor Cotton Touch Tee (performance)",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "yst350",
+   "style": "YST350",
+   "name": "Sport-Tek Youth PosiCharge Competitor Tee (performance)",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "pc54yls",
+   "style": "PC54YLS",
+   "name": "Port & Company Youth Long Sleeve Core Cotton Tee",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "pc78yh",
+   "style": "PC78YH",
+   "name": "Port & Company Youth Core Fleece Pullover Hoodie",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "y500",
+   "style": "Y500",
+   "name": "Port Authority Youth Silk Touch Polo",
+   "category": "youth",
+   "prices": null
+  },
+  {
+   "id": "car54t",
+   "style": "CAR54T",
+   "name": "Port & Company Toddler Core Cotton Tee (2T to 4T)",
+   "category": "toddler",
+   "prices": null
+  },
+  {
    "id": "c112",
    "style": "C112",
    "name": "Port Authority Snapback Trucker Cap",

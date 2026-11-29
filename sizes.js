@@ -1,6 +1,6 @@
 /* Garment measurements for the quote page fit checker. Public manufacturer specs. */
 window.ARTCRAFT_SIZES = {
- "source": "SanMar Spec Sheet + Measurements, read 2026-11-28. Each size is [label, chest width laid flat 1 inch below the armhole, body length from high point of shoulder to back hem], in inches.",
+ "source": "SanMar Spec Sheet + Measurements, read 2026-11-28 and 2026-11-29. Length is null where the sheet leaves it blank. Each size is [label, chest width laid flat 1 inch below the armhole, body length from high point of shoulder to back hem], in inches.",
  "note": "Sizes are the maker's published measurements, laid flat. Individual shirts vary a little, and cotton can shrink slightly in the wash. Not sure? Try one on at the shop.",
  "styles": {
   "pc54": {
@@ -430,6 +430,266 @@ window.ARTCRAFT_SIZES = {
      "4XL",
      30.25,
      34.0
+    ]
+   ]
+  },
+  "pc54y": {
+   "fit": "Classic fit.",
+   "sizes": [
+    [
+     "XS (4/5)",
+     14.0,
+     null
+    ],
+    [
+     "S (6/8)",
+     16.0,
+     21.0
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     23.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     25.0
+    ],
+    [
+     "XL (18/20)",
+     19.0,
+     27.0
+    ]
+   ]
+  },
+  "pc61y": {
+   "fit": "",
+   "sizes": [
+    [
+     "XS (4)",
+     14.0,
+     19.0
+    ],
+    [
+     "S (6/8)",
+     16.0,
+     21.0
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     23.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     25.0
+    ],
+    [
+     "XL (18/20)",
+     19.0,
+     27.0
+    ]
+   ]
+  },
+  "dt6000y": {
+   "fit": "",
+   "sizes": [
+    [
+     "XS (4/5)",
+     13.5,
+     19.5
+    ],
+    [
+     "S (6/8)",
+     15.0,
+     21.5
+    ],
+    [
+     "M (10/12)",
+     16.5,
+     23.5
+    ],
+    [
+     "L (14/16)",
+     17.5,
+     25.5
+    ],
+    [
+     "XL (18/20)",
+     19.5,
+     27.0
+    ]
+   ]
+  },
+  "yst450": {
+   "fit": "",
+   "sizes": [
+    [
+     "XS (4)",
+     14.0,
+     19.0
+    ],
+    [
+     "S (6/8)",
+     15.5,
+     21.0
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     23.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     25.0
+    ],
+    [
+     "XL (18/20)",
+     19.5,
+     27.0
+    ]
+   ]
+  },
+  "yst350": {
+   "fit": "",
+   "sizes": [
+    [
+     "XS (4)",
+     15.25,
+     20.0
+    ],
+    [
+     "S (6/8)",
+     16.0,
+     21.5
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     23.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     25.0
+    ],
+    [
+     "XL (18/20)",
+     19.5,
+     27.0
+    ]
+   ]
+  },
+  "pc54yls": {
+   "fit": "Classic fit.",
+   "sizes": [
+    [
+     "XS (4)",
+     14.0,
+     19.0
+    ],
+    [
+     "S (6/8)",
+     16.0,
+     21.0
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     23.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     25.0
+    ],
+    [
+     "XL (18/20)",
+     19.0,
+     27.0
+    ]
+   ]
+  },
+  "pc78yh": {
+   "fit": "",
+   "sizes": [
+    [
+     "XS (4)",
+     14.0,
+     18.0
+    ],
+    [
+     "S (6/8)",
+     16.0,
+     20.5
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     23.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     25.0
+    ],
+    [
+     "XL (18/20)",
+     20.0,
+     26.5
+    ]
+   ]
+  },
+  "y500": {
+   "fit": "",
+   "sizes": [
+    [
+     "XS (4)",
+     15.25,
+     17.5
+    ],
+    [
+     "S (6/8)",
+     16.0,
+     19.5
+    ],
+    [
+     "M (10/12)",
+     17.0,
+     22.0
+    ],
+    [
+     "L (14/16)",
+     18.0,
+     24.5
+    ],
+    [
+     "XL (18/20)",
+     19.5,
+     27.0
+    ]
+   ]
+  },
+  "car54t": {
+   "fit": "",
+   "sizes": [
+    [
+     "2T",
+     12.25,
+     16.0
+    ],
+    [
+     "3T",
+     12.75,
+     17.0
+    ],
+    [
+     "4T",
+     13.25,
+     18.0
     ]
    ]
   }
