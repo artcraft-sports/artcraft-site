@@ -407,6 +407,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .art-found p{margin:0;font-size:15px}
 .art-found .warn{color:var(--accent);font-weight:600}
 .size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.size-sub{font-weight:600;font-size:15px;margin:12px 0 6px}
+.size-sub .hint{font-weight:400;color:var(--muted)}
+.size-toggles{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.size-toggles button{font:inherit;font-size:15px;font-weight:600;color:var(--navy);background:var(--white);border:2px dashed var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.size-toggles button:hover{border-color:var(--navy)}
 .size-cell{border:2px solid var(--line);border-radius:6px;padding:9px 6px 7px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:text}
 .size-cell b{font:800 20px/1 var(--f-head)}
 .size-cell small{color:var(--muted);font-size:12.5px;line-height:1.3}
@@ -1100,7 +1105,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           </details>
           <div class="field" id="e-sizegrid-wrap" hidden>
             <span style="font-weight:600" id="e-sizegrid-label">How many of each size? <span class="hint">(optional)</span></span>
-            <div class="size-grid" id="e-sizegrid" role="group" aria-labelledby="e-sizegrid-label"></div>
+            <div id="e-sizegrid" role="group" aria-labelledby="e-sizegrid-label"></div>
             <p class="hint" id="e-sizegrid-note"></p>
             <input type="hidden" name="sizes" id="q-sizes">
           </div>
@@ -1483,7 +1488,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       big += n; bigCost += n * u[1]; bigParts.push(n + " × " + u[0]);
     });
     var dark = $("#e-dark").checked, method = methodVal();
-    var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), sizes: $("#q-sizes").value, color: $("#q-color").value, dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
+    var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), sizes: $("#q-sizes").value, youthN: Object.keys(bySize).reduce(function(t, k){ return t + (/^(Youth |\dT$)/.test(k) ? bySize[k] : 0); }, 0), color: $("#q-color").value, dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
     if (!P || g.category === "jacket" || g.category === "other") { r.custom = true; return r; }
     var own = g.category === "own", gt = 0;
     P.garmentTiers.forEach(function(t, i){ if (qty >= t) gt = i; });
@@ -1526,7 +1531,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (r.custom) return head + ". Priced by the shop.";
     if (r.call) return head + ". " + r.call;
     if (!r.total) return head + ". " + (r.deco || METHOD_LABEL[r.method]) + ". " + (r.note || "Priced by the shop.");
-    return head + (r.sizes ? " (" + r.sizes + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
+    return head + (r.sizes ? " (" + r.sizes + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "") + (r.youthN ? " Toddler and youth pieces estimated at the adult garment price." : "");
   }
   function renderEstimate(){
     renderFit(); renderSizeGrid(); renderColors(); renderArtTools(); renderMock();
@@ -1546,7 +1551,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
         (r.bigTotal ? '<dl class="est-lines"><div><dt>Bigger sizes (' + esc(r.bigLabel) + ')</dt><dd>' + money(r.bigTotal) + '</dd></div></dl>' : '') +
         '<dl class="est-lines">' + r.setup.map(function(l){ return '<div><dt>' + esc(l[0]) + ', one time</dt><dd>' + money(l[1]) + '</dd></div>'; }).join("") + '</dl>' +
         '<div class="est-total"><span>' + (r.tbd ? 'Decoration estimate' : 'Estimated total') + '</span><strong>' + money(r.total) + '</strong></div>' +
-        '<p class="est-allin">About ' + money(r.total / r.qty) + (r.tbd ? ' each for decoration, setup included. Garments are priced on your quote.' : ' each, setup included.') + '</p>';
+        '<p class="est-allin">About ' + money(r.total / r.qty) + (r.tbd ? ' each for decoration, setup included. Garments are priced on your quote.' : ' each, setup included.') + '</p>' +
+        (r.youthN && !r.tbd ? '<p class="est-allin">The ' + r.youthN + ' toddler or youth piece' + (r.youthN > 1 ? 's are' : ' is') + ' estimated at the adult garment price. We confirm that pricing on your quote.</p>' : '');
     }
     $("#est-body").innerHTML = html;
     $("#q-estimate").value = estimateText(r);
@@ -1746,21 +1752,39 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   var sizeFor = null, fitHitLabel = null;
   function sizeBase(l){ return l.replace(/\s*\(.*\)$/, ""); }
   function sizeCounts(){ var out = []; $$("#e-sizegrid input").forEach(function(i){ var n = parseInt(i.value, 10); if (n > 0) out.push([i.getAttribute("data-size"), n]); }); return out; }
+  var YOUTH_OF = { pc54: "pc54y", pc61: "pc61y", dt6000: "dt6000y", st450: "yst450", st350: "yst350", pc54ls: "pc54yls", pc78h: "pc78yh", k500: "y500" };
+  var TODDLER_OF = { pc54: "car54t" };
+  var MAIN_SIZES = { S: 1, M: 1, L: 1, XL: 1, "2XL": 1 }, sizeOpen = { more: false, youth: false };
+  function sizeCell(sz, key, up, old){
+    var base = sizeBase(sz[0]), num = (sz[0].match(/\((.*)\)/) || [])[1];
+    return '<label class="size-cell" data-cell="' + esc(key) + '"><b>' + esc(base) + '</b>' + (num ? '<small>size ' + esc(num) + '</small>' : '') +
+      '<small>' + inches(sz[1]) + ' wide' + (sz[2] ? '<br>' + inches(sz[2]) + ' long' : '') + '</small>' +
+      (up ? '<small class="up">+' + money(up).replace(".00", "") + ' each</small>' : '') +
+      '<span class="tag" hidden>Closest to your shirt</span>' +
+      '<input type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-size="' + esc(key) + '" aria-label="How many ' + esc(key) + '"' + (old[key] ? ' value="' + old[key] + '"' : '') + '></label>';
+  }
+  function groupHasCount(id){ return $$("#" + id + " input").some(function(i){ return parseInt(i.value, 10) > 0; }); }
   function renderSizeGrid(){
     var g = currentGarment(), d = SZ && SZ.styles[g.id];
     $("#e-sizegrid-wrap").hidden = !d;
     if (!d) { if (sizeFor) { $("#e-sizegrid").innerHTML = ""; sizeFor = null; } }
     else if (sizeFor !== g.id) {
       var old = {}, up = {}; sizeCounts().forEach(function(c){ old[c[0]] = c[1]; });
-      if (P && !/^(youth|toddler)$/.test(g.category)) P.sizeUpcharge.forEach(function(u){ up[u[0]] = u[1]; });
-      $("#e-sizegrid").innerHTML = d.sizes.map(function(sz){
-        var base = sizeBase(sz[0]), num = (sz[0].match(/\((.*)\)/) || [])[1];
-        return '<label class="size-cell" data-cell="' + esc(base) + '"><b>' + esc(base) + '</b>' + (num ? '<small>size ' + esc(num) + '</small>' : '') +
-          '<small>' + inches(sz[1]) + ' wide' + (sz[2] ? '<br>' + inches(sz[2]) + ' long' : '') + '</small>' +
-          (up[base] ? '<small class="up">+' + money(up[base]).replace(".00", "") + ' each</small>' : '') +
-          '<span class="tag" hidden>Closest to your shirt</span>' +
-          '<input type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-size="' + esc(base) + '" aria-label="How many ' + esc(base) + '"' + (old[base] ? ' value="' + old[base] + '"' : '') + '></label>';
-      }).join("");
+      var kid = /^(youth|toddler)$/.test(g.category), yd = !kid && YOUTH_OF[g.id] && SZ.styles[YOUTH_OF[g.id]];
+      if (P && !kid) P.sizeUpcharge.forEach(function(u){ up[u[0]] = u[1]; });
+      var main = d.sizes.filter(function(z){ return kid || MAIN_SIZES[sizeBase(z[0])]; }), more = d.sizes.filter(function(z){ return main.indexOf(z) < 0; });
+      var cell = function(z){ var b = sizeBase(z[0]); return sizeCell(z, b, up[b], old); };
+      var html = '<div class="size-grid">' + main.map(cell).join("") + '</div>';
+      if (more.length) html += '<div id="size-more" hidden><div class="size-grid" style="margin-top:8px">' + more.map(cell).join("") + '</div></div>';
+      var td = !kid && TODDLER_OF[g.id] && SZ.styles[TODDLER_OF[g.id]], kidsLabel = td ? "Toddler and youth sizes" : "Youth sizes";
+      if (yd) html += '<div id="size-youth" hidden><p class="size-sub">' + kidsLabel + ' <span class="hint">(same shirt in the ' + (td ? "toddler and youth cuts" : "youth cut") + ')</span></p><div class="size-grid">' +
+        (td ? td.sizes.map(function(z){ return sizeCell(z, sizeBase(z[0]), 0, old); }).join("") : "") +
+        yd.sizes.map(function(z){ return sizeCell(z, "Youth " + sizeBase(z[0]), 0, old); }).join("") + '</div></div>';
+      if (more.length || yd) html += '<div class="size-toggles">' +
+        (more.length ? '<button type="button" data-more="more">+ ' + esc(more.map(function(z){ return sizeBase(z[0]); }).join(", ")) + '</button>' : '') +
+        (yd ? '<button type="button" data-more="youth">+ ' + (td ? "Toddler and youth sizes (2T to youth XL)" : "Youth sizes") + '</button>' : '') + '</div>';
+      $("#e-sizegrid").innerHTML = html;
+      sizeOpen.more = sizeOpen.more && more.length > 0; sizeOpen.youth = sizeOpen.youth && !!yd;
       sizeFor = g.id;
     }
     var counts = sizeCounts(), sum = counts.reduce(function(t, c){ return t + c[1]; }, 0), q = $("#e-qty");
@@ -1771,8 +1795,18 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       var on = fitHitLabel === c.getAttribute("data-cell");
       c.classList.toggle("has", parseInt($("input", c).value, 10) > 0); c.classList.toggle("match", on); $(".tag", c).hidden = !on;
     });
+    [["more", "size-more"], ["youth", "size-youth"]].forEach(function(k){
+      var box = $("#" + k[1]), btn = $('#e-sizegrid [data-more="' + k[0] + '"]'); if (!box || !btn) return;
+      var open = sizeOpen[k[0]] || groupHasCount(k[1]) || (k[0] === "more" && !!$(".match", box));
+      box.hidden = !open; btn.hidden = open; btn.setAttribute("aria-expanded", String(open));
+    });
     $("#e-sizegrid-note").textContent = "Width and length are each size laid flat. " + (sum > 0 ? "Total: " + sum + " pieces." : "Not sure of sizes yet? Leave these blank and just enter a total above.");
   }
+  $("#e-sizegrid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-more]"); if (!b) return;
+    sizeOpen[b.getAttribute("data-more")] = true; renderSizeGrid();
+    var first = $("#size-" + b.getAttribute("data-more") + " input"); if (first) first.focus();
+  });
 
   /* ---------- Fit checker: compare a shirt you own to the selected garment ---------- */
   var SZ = window.ARTCRAFT_SIZES || null;
@@ -1873,7 +1907,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     window.scrollTo(0, 0); $("#q-done").focus({ preventScroll: true });
   }
   function resetQuote(){
-    form.reset(); ART.front = ART.back = ART.sleeve = null; mockSide = "front"; $("#e-sizegrid").innerHTML = ""; sizeFor = null; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
+    form.reset(); ART.front = ART.back = ART.sleeve = null; mockSide = "front"; $("#e-sizegrid").innerHTML = ""; sizeFor = null; sizeOpen.more = sizeOpen.youth = false; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
     $$(".err", form).forEach(function(p){ p.textContent = ""; });
     $$("[aria-invalid]", form).forEach(function(f){ f.removeAttribute("aria-invalid"); });
     $("#q-grid").hidden = false; $("#q-done").hidden = true;
