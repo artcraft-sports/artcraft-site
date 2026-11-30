@@ -118,7 +118,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Youth basic cotton tee",
    "name": "Port & Company Youth Core Cotton Tee",
    "category": "youth",
-   "prices": null
+   "prices": [
+    5.5,
+    5.0,
+    4.5
+   ]
   },
   {
    "id": "pc61y",
@@ -126,7 +130,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Youth heavier cotton tee",
    "name": "Port & Company Youth Essential Tee",
    "category": "youth",
-   "prices": null
+   "prices": [
+    6.5,
+    6.0,
+    5.5
+   ]
   },
   {
    "id": "dt6000y",
@@ -134,7 +142,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Youth soft ringspun tee",
    "name": "District Youth Very Important Tee",
    "category": "youth",
-   "prices": null
+   "prices": [
+    8.5,
+    8.0,
+    7.5
+   ]
   },
   {
    "id": "yst450",
@@ -142,7 +154,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Youth performance tee, cotton feel",
    "name": "Sport-Tek Youth PosiCharge Competitor Cotton Touch Tee",
    "category": "youth",
-   "prices": null
+   "prices": [
+    12.5,
+    11.0,
+    10.0
+   ]
   },
   {
    "id": "yst350",
@@ -158,7 +174,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Youth cotton long sleeve tee",
    "name": "Port & Company Youth Long Sleeve Core Cotton Tee",
    "category": "youth",
-   "prices": null
+   "prices": [
+    10.5,
+    9.5,
+    9.0
+   ]
   },
   {
    "id": "pc78yh",
@@ -174,7 +194,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Youth classic polo",
    "name": "Port Authority Youth Silk Touch Polo",
    "category": "youth",
-   "prices": null
+   "prices": [
+    20.5,
+    18.5,
+    16.5
+   ]
   },
   {
    "id": "car54t",
@@ -182,7 +206,11 @@ window.ARTCRAFT_PRICING = {
    "label": "Toddler cotton tee (2T to 4T)",
    "name": "Port & Company Toddler Core Cotton Tee",
    "category": "toddler",
-   "prices": null
+   "prices": [
+    5.5,
+    5.0,
+    4.5
+   ]
   },
   {
    "id": "c112",
@@ -205,6 +233,7 @@ window.ARTCRAFT_PRICING = {
    "prices": null
   }
  ],
+ "youthUpcharge": 0.5,
  "garmentTiers": [
   12,
   48,

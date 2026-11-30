@@ -1525,7 +1525,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     r.each = r.lines.reduce(function(t, l){ return t + (l[1] || 0); }, 0);
     r.setupTotal = r.setup.reduce(function(t, l){ return t + l[1]; }, 0);
     r.bigTotal = r.tbd || own ? 0 : bigCost;
-    r.total = r.each * qty + r.bigTotal + r.setupTotal;
+    r.kidTotal = r.tbd || own || /^(youth|toddler)$/.test(g.category) ? 0 : r.youthN * (P.youthUpcharge || 0);
+    r.total = r.each * qty + r.bigTotal + r.kidTotal + r.setupTotal;
     return r;
   }
   function estimateText(r){
@@ -1533,7 +1534,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (r.custom) return head + ". Priced by the shop.";
     if (r.call) return head + ". " + r.call;
     if (!r.total) return head + ". " + (r.deco || METHOD_LABEL[r.method]) + ". " + (r.note || "Priced by the shop.");
-    return head + (r.sizes ? " (" + r.sizes + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "") + (r.youthN ? " Toddler and youth pieces estimated at the adult garment price." : "");
+    return head + (r.sizes ? " (" + r.sizes + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
   }
   function renderEstimate(){
     renderFit(); renderSizeGrid(); renderColors(); renderArtTools(); renderMock();
@@ -1551,10 +1552,10 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       html = head + '<dl class="est-lines">' + r.lines.map(function(l){ return '<div><dt>' + esc(l[0]) + '</dt><dd>' + (l[1] === null ? 'On your quote' : money(l[1])) + '</dd></div>'; }).join("") +
         '<div class="each"><dt>' + (r.tbd ? 'Decoration, each' : 'Each') + '</dt><dd>' + money(r.each) + '</dd></div></dl>' +
         (r.bigTotal ? '<dl class="est-lines"><div><dt>Bigger sizes (' + esc(r.bigLabel) + ')</dt><dd>' + money(r.bigTotal) + '</dd></div></dl>' : '') +
+        (r.kidTotal ? '<dl class="est-lines"><div><dt>Toddler and youth sizes (' + r.youthN + ' × ' + money(P.youthUpcharge) + ')</dt><dd>' + money(r.kidTotal) + '</dd></div></dl>' : '') +
         '<dl class="est-lines">' + r.setup.map(function(l){ return '<div><dt>' + esc(l[0]) + ', one time</dt><dd>' + money(l[1]) + '</dd></div>'; }).join("") + '</dl>' +
         '<div class="est-total"><span>' + (r.tbd ? 'Decoration estimate' : 'Estimated total') + '</span><strong>' + money(r.total) + '</strong></div>' +
-        '<p class="est-allin">About ' + money(r.total / r.qty) + (r.tbd ? ' each for decoration, setup included. Garments are priced on your quote.' : ' each, setup included.') + '</p>' +
-        (r.youthN && !r.tbd ? '<p class="est-allin">The ' + r.youthN + ' toddler or youth piece' + (r.youthN > 1 ? 's are' : ' is') + ' estimated at the adult garment price. We confirm that pricing on your quote.</p>' : '');
+        '<p class="est-allin">About ' + money(r.total / r.qty) + (r.tbd ? ' each for decoration, setup included. Garments are priced on your quote.' : ' each, setup included.') + '</p>';
     }
     $("#est-body").innerHTML = html;
     $("#q-estimate").value = estimateText(r);
@@ -1774,14 +1775,15 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       var old = {}, up = {}; sizeCounts().forEach(function(c){ old[c[0]] = c[1]; });
       var kid = /^(youth|toddler)$/.test(g.category), yd = !kid && YOUTH_OF[g.id] && SZ.styles[YOUTH_OF[g.id]];
       if (P && !kid) P.sizeUpcharge.forEach(function(u){ up[u[0]] = u[1]; });
+      var kidUp = (P && P.youthUpcharge) || 0;
       var main = d.sizes.filter(function(z){ return kid || MAIN_SIZES[sizeBase(z[0])]; }), more = d.sizes.filter(function(z){ return main.indexOf(z) < 0; });
       var cell = function(z){ var b = sizeBase(z[0]); return sizeCell(z, b, up[b], old); };
       var html = '<div class="size-grid">' + main.map(cell).join("") + '</div>';
       if (more.length) html += '<div id="size-more" hidden><div class="size-grid" style="margin-top:8px">' + more.map(cell).join("") + '</div></div>';
       var td = !kid && TODDLER_OF[g.id] && SZ.styles[TODDLER_OF[g.id]], kidsLabel = td ? "Toddler and youth sizes" : "Youth sizes";
       if (yd) html += '<div id="size-youth" hidden><p class="size-sub">' + kidsLabel + ' <span class="hint">(same shirt in the ' + (td ? "toddler and youth cuts" : "youth cut") + ')</span></p><div class="size-grid">' +
-        (td ? td.sizes.map(function(z){ return sizeCell(z, sizeBase(z[0]), 0, old); }).join("") : "") +
-        yd.sizes.map(function(z){ return sizeCell(z, "Youth " + sizeBase(z[0]), 0, old); }).join("") + '</div></div>';
+        (td ? td.sizes.map(function(z){ return sizeCell(z, sizeBase(z[0]), kidUp, old); }).join("") : "") +
+        yd.sizes.map(function(z){ return sizeCell(z, "Youth " + sizeBase(z[0]), kidUp, old); }).join("") + '</div></div>';
       if (more.length || yd) html += '<div class="size-toggles">' +
         (more.length ? '<button type="button" data-more="more">+ ' + esc(more.map(function(z){ return sizeBase(z[0]); }).join(", ")) + '</button>' : '') +
         (yd ? '<button type="button" data-more="youth">+ ' + (td ? "Toddler and youth sizes (2T to youth XL)" : "Youth sizes") + '</button>' : '') + '</div>';
@@ -1892,10 +1894,53 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       .catch(function(){ sendErr.textContent = "Your request didn't go through. Check your connection and try again, or call (602) 955-7301."; })
       .then(function(){ btn.disabled = false; btn.textContent = "Send my request"; });
   });
+  /* What the shop has to order: one entry per SanMar style (adult, youth, toddler) */
+  function orderGroups(r){
+    var g = r.garment, picked = pickedColor(), groups = { a: [], y: [], t: [] }, out = [];
+    sizeCounts().forEach(function(c){
+      if (/^Youth /.test(c[0])) groups.y.push(c[1] + " " + c[0].replace(/^Youth /, "")); else if (/^\dT$/.test(c[0])) groups.t.push(c[1] + " " + c[0]); else groups.a.push(c[1] + " " + c[0]);
+    });
+    var count = function(list){ return list.reduce(function(t, x){ return t + parseInt(x, 10); }, 0); };
+    [["a", g.id], ["y", YOUTH_OF[g.id]], ["t", TODDLER_OF[g.id]]].forEach(function(k){
+      var list = groups[k[0]]; if (!list.length && (k[0] !== "a" || groups.y.length || groups.t.length)) return;
+      var st = garments().filter(function(x){ return x.id === k[1]; })[0]; if (!st) return;
+      var colorName = "", ok = true;
+      if (picked) { var m = ((CL && CL.styles[st.id]) || []).filter(function(c){ return c[3] === picked[3]; })[0]; colorName = m ? m[0] : picked[0]; ok = !!m; }
+      else colorName = $("#q-color").value || (r.dark ? "Dark or bright (not picked)" : "White or light (not picked)");
+      out.push({ style: st.style, name: st.name, color: colorName, colorOk: ok, hex: picked ? picked[1] : "", sizes: list.join(", "), pcs: list.length ? count(list) : r.qty });
+    });
+    return out;
+  }
+  /* Order data for the printable order sheet. No customer name or contact details: those stay in the email. */
+  function sheetData(r){
+    var g = r.garment, d = { v: 1, made: todayISO(), need: $("#q-date").value || "", label: g.label || g.name, qty: r.qty, custom: !!r.custom, own: g.category === "own" };
+    d.kind = /^pc78/.test(g.id) ? "hood" : (g.category === "polo" || g.id === "y500") ? "polo" : (g.category === "longsleeve" || g.id === "pc54yls") ? "ls" : /^(cap|jacket|other)$/.test(g.category) ? "" : "tee";
+    var picked = pickedColor(); d.hex = picked ? picked[1] : (r.dark ? "#2B3550" : "#F4F5F7");
+    d.groups = r.custom || d.own ? [] : orderGroups(r);
+    d.method = METHOD_LABEL[r.method] || ""; d.deco = r.deco || "";
+    d.place = ART.front ? $("#e-place").selectedOptions[0].text : "";
+    d.spots = [];
+    if (!r.custom && r.method === "screen") SIDES.forEach(function(sd){
+      var n = parseInt($("#e-" + sd).value, 10) || 0, a = ART[sd]; if (!n && !a) return;
+      d.spots.push({ spot: SIDE_LABEL[sd], inks: n, file: a ? a.name : "", seen: a && !a.nopreview && !a.empty ? (a.photo ? "Full-color art" : a.colors.map(function(c){ return c.name; }).join(", ")) : "" });
+    });
+    else SIDES.forEach(function(sd){ if (ART[sd]) d.spots.push({ spot: SIDE_LABEL[sd], inks: 0, file: ART[sd].name, seen: "" }); });
+    d.special = !r.custom && r.method === "screen" && $("#e-special").checked;
+    d.lines = (r.lines || []).map(function(l){ return [l[0], l[1]]; });
+    d.each = r.each || 0; d.big = r.bigTotal ? [r.bigLabel, r.bigTotal] : null; d.kid = r.kidTotal ? [r.youthN, r.kidTotal] : null;
+    d.setup = r.setup || []; d.total = r.total || 0; d.tbd = !!r.tbd; d.note = r.total ? "" : (r.call || r.note || "Priced by the shop");
+    return d;
+  }
+  function sheetLink(r){
+    var json = JSON.stringify(sheetData(r));
+    var b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return location.origin + "/order.html#" + b64;
+  }
   /* Plain-text brief for the shop: who, what to order from SanMar, how to decorate, what the customer was quoted */
   function orderSummary(r){
     var g = r.garment, L = [], v = function(id){ return $(id).value.trim(); };
     var days = daysUntil($("#q-date").value);
+    L.push("ORDER SHEET (tables, printable)", "  " + sheetLink(r), "");
     L.push("WHO", "  " + [v("#q-org"), v("#q-name")].filter(Boolean).join(" / "), "  " + [v("#q-email"), v("#q-phone")].filter(Boolean).join(" / "));
     if ($("#q-date").value) L.push("  Need by: " + fmtDate($("#q-date").value) + (days >= 0 ? " (" + days + " days out)" : ""));
     L.push("");
@@ -1903,21 +1948,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     else if (g.category === "own") L.push("GARMENTS", "  Customer supplies " + r.qty + " garments");
     else {
       L.push("GARMENTS TO ORDER FROM SANMAR");
-      var picked = pickedColor(), groups = { a: [], y: [], t: [] };
-      sizeCounts().forEach(function(c){
-        if (/^Youth /.test(c[0])) groups.y.push(c[1] + " " + c[0].replace(/^Youth /, "")); else if (/^\dT$/.test(c[0])) groups.t.push(c[1] + " " + c[0]); else groups.a.push(c[1] + " " + c[0]);
-      });
-      var count = function(list){ return list.reduce(function(t, x){ return t + parseInt(x, 10); }, 0); };
-      [["a", g.id], ["y", YOUTH_OF[g.id]], ["t", TODDLER_OF[g.id]]].forEach(function(k){
-        var list = groups[k[0]]; if (k[0] !== "a" && !list.length) return;
-        var st = garments().filter(function(x){ return x.id === k[1]; })[0]; if (!st) return;
-        var colorName = "see Color below";
-        if (picked) { var m = ((CL && CL.styles[st.id]) || []).filter(function(c){ return c[3] === picked[3]; })[0]; colorName = m ? m[0] : picked[0] + " (not a listed color in this style, confirm)"; }
-        else if ($("#q-color").value) colorName = $("#q-color").value;
-        L.push("  " + st.style + " - " + st.name + " - " + colorName);
-        L.push("    Sizes: " + (list.length ? list.join(", ") + " (" + count(list) + " pcs)" : r.qty + " pcs, size breakdown not given yet"));
-        L.push("    Catalog: https://www.sanmar.com/search?text=" + encodeURIComponent(st.style));
-        L.push("    Sizes and colors sheet: https://docs.companycasuals.com/productspecifications/SpecSheetMeasurements_" + encodeURIComponent(st.style) + ".pdf");
+      orderGroups(r).forEach(function(o){
+        L.push("  " + o.style + " - " + o.name + " - " + o.color + (o.colorOk ? "" : " (not a listed color in this style, confirm)"));
+        L.push("    Sizes: " + (o.sizes ? o.sizes + " (" + o.pcs + " pcs)" : o.pcs + " pcs, size breakdown not given yet"));
+        L.push("    Catalog: https://www.sanmar.com/search?text=" + encodeURIComponent(o.style));
+        L.push("    Sizes and colors sheet: https://docs.companycasuals.com/productspecifications/SpecSheetMeasurements_" + encodeURIComponent(o.style) + ".pdf");
       });
       L.push("  Total pieces: " + r.qty);
     }
@@ -1928,9 +1963,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (!ART.front && !ART.back && !ART.sleeve) L.push("  No artwork attached yet");
     L.push("", "ESTIMATE THE CUSTOMER SAW");
     if (r.total) {
-      L.push("  " + money(r.each) + " each x " + r.qty + (r.bigTotal ? " + " + money(r.bigTotal) + " bigger sizes" : "") + " + " + money(r.setupTotal) + " setup = " + money(r.total));
+      L.push("  " + money(r.each) + " each x " + r.qty + (r.bigTotal ? " + " + money(r.bigTotal) + " bigger sizes" : "") + (r.kidTotal ? " + " + money(r.kidTotal) + " toddler and youth sizes" : "") + " + " + money(r.setupTotal) + " setup = " + money(r.total));
       if (r.tbd) L.push("  Decoration only. Garment price was NOT included.");
-      if (r.youthN) L.push("  " + r.youthN + " toddler or youth pieces were priced at the adult garment price.");
     } else L.push("  No price shown (" + (r.call || r.note || "priced by the shop") + ")");
     if (v("#q-notes")) L.push("", "CUSTOMER NOTES", "  " + v("#q-notes").replace(/\n/g, "\n  "));
     return L.join("\n");

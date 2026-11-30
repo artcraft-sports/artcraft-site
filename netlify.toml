@@ -2,3 +2,8 @@
 # No build step: Netlify publishes the files in this folder as-is.
 [build]
   publish = "."
+
+# netlify/functions/submission-created.js sends the designed quote email.
+# It does nothing until RESEND_API_KEY and QUOTE_EMAIL_TO are set in Netlify.
+[functions]
+  directory = "netlify/functions"
