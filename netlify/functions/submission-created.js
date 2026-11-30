@@ -2,7 +2,7 @@
  *
  * Netlify runs this automatically after every verified form submission (the file name is the trigger).
  * It stays switched off until these environment variables are set in Netlify (Site configuration > Environment variables):
- *   RESEND_API_KEY     API key from resend.com
+ *   ARTCRAFT_MAIL_KEY  API key from resend.com (RESEND_API_KEY also works)
  *   QUOTE_EMAIL_TO     who receives quote requests, comma-separated for more than one
  *   QUOTE_EMAIL_FROM   optional sender, e.g. "Artcraft Quotes <quotes@artcraftsports.com>" (the domain must be verified in Resend).
  *                      Until a domain is verified, leave it unset: Resend's test sender only delivers to the Resend account owner's address.
@@ -151,8 +151,8 @@ exports.handler = async (event) => {
   }
   if (payload.form_name !== "quote") return { statusCode: 200, body: "Not the quote form" };
 
-  const key = process.env.RESEND_API_KEY, to = (process.env.QUOTE_EMAIL_TO || "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (!key || !to.length) return { statusCode: 200, body: "Designed email is not set up (RESEND_API_KEY and QUOTE_EMAIL_TO)" };
+  const key = process.env.ARTCRAFT_MAIL_KEY || process.env.RESEND_API_KEY, to = (process.env.QUOTE_EMAIL_TO || "").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!key || !to.length) return { statusCode: 200, body: "Designed email is not set up (ARTCRAFT_MAIL_KEY and QUOTE_EMAIL_TO)" };
 
   const data = payload.data || {};
   const mail = buildEmail(data);

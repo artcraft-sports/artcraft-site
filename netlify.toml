@@ -4,6 +4,6 @@
   publish = "."
 
 # netlify/functions/submission-created.js sends the designed quote email.
-# It does nothing until RESEND_API_KEY and QUOTE_EMAIL_TO are set in Netlify.
+# It does nothing until ARTCRAFT_MAIL_KEY and QUOTE_EMAIL_TO are set in Netlify.
 [functions]
   directory = "netlify/functions"
