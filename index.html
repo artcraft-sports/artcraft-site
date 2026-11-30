@@ -381,6 +381,14 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .fit-table tbody tr.hit{background:var(--navy);color:var(--white);font-weight:600}
 .fit-fine{color:var(--muted);font-size:14.5px;margin-top:10px}
 @media (max-width:560px){.fit-how{grid-template-columns:1fr}.fit-how svg{max-width:160px}}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{position:relative;display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:999px;padding:5px 13px 5px 6px;cursor:pointer;font-size:15.5px;min-height:40px}
+.swatch:hover{border-color:var(--navy)}
+.swatch input{position:absolute;opacity:0;width:1px;height:1px}
+.swatch i{width:24px;height:24px;border-radius:50%;border:1px solid rgba(14,26,51,.3);flex:none}
+.swatch i.other{border:2px dashed var(--muted);background:var(--white)}
+.swatch:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F6F8FC;font-weight:600}
+.swatch:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
 .est-panel{margin-top:18px}
 .est-panel[hidden]{display:none}
 .est-note{color:var(--muted);font-size:15px;margin-top:4px}
@@ -528,7 +536,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           <li><a href="#business">Business &amp; Events</a></li>
         </ul>
       </div>
-      <a href="#jackets" data-nav="jackets">Letterman Jackets</a>
+      <a href="#quote" class="to-quote" data-nav="quote">Build a Shirt</a>
       <a href="#decorate" data-nav="decorate">Decorating</a>
       <a href="#quote" class="btn btn-gold btn-sm to-quote">Get a Quote</a>
     </nav>
@@ -549,13 +557,13 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
         <h1>Phoenix's team apparel shop since 1953.</h1>
         <p class="lede">Uniforms, handcrafted letterman jackets and branded gear. Screen printing, embroidery, appliqué, DTG and DTF, all done in-house for teams, schools, pro clubs and businesses across Arizona.</p>
         <div class="cta-row">
-          <a class="btn btn-gold to-quote" href="#quote">Start a Quote</a>
-          <a class="btn btn-line" href="#jackets">Design a Letterman Jacket</a>
+          <a class="btn btn-gold to-quote" href="#quote">Build a Shirt</a>
+          <a class="btn btn-line" href="#decorate">See How We Decorate</a>
         </div>
         <dl class="facts">
           <div><dt>In business since</dt><dd>1953</dd></div>
           <div><dt>Decoration</dt><dd>5 methods in-house</dd></div>
-          <div><dt>Letterman jackets</dt><dd>Handcrafted on site</dd></div>
+          <div><dt>Turnaround</dt><dd>7–10 business days</dd></div>
         </dl>
       </div>
       <div class="hero-art">
@@ -1064,7 +1072,13 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
             <p class="fit-fine" id="fit-fine"></p>
           </details>
           <div id="e-deco">
-            <div class="pref" role="radiogroup" aria-label="Garment color" style="margin-bottom:14px">
+            <div class="field" id="e-colors" hidden>
+              <span id="e-colors-label" style="font-weight:600">Shirt color <span class="hint" id="e-color-name"></span></span>
+              <div class="swatches" role="radiogroup" aria-labelledby="e-colors-label" id="e-swatches"></div>
+              <p class="hint">Popular colors shown. Colors on screen are close, not exact. Need another color? Pick Other and tell us below.</p>
+              <input type="hidden" name="color" id="q-color">
+            </div>
+            <div class="pref" role="radiogroup" aria-label="Garment color" id="e-shade" style="margin-bottom:14px">
               <label class="choice"><input type="radio" name="shade" value="light" id="e-light" checked><span><strong>White or light shirts</strong></span></label>
               <label class="choice"><input type="radio" name="shade" value="dark" id="e-dark"><span><strong>Dark or bright shirts</strong></span></label>
             </div>
@@ -1167,6 +1181,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 
 <script src="pricing.js"></script>
 <script src="sizes.js"></script>
+<script src="colors.js"></script>
 <div class="mobile-cta"><a class="btn btn-gold to-quote" href="#quote">Get a Quote</a></div>
 
 <script>
@@ -1425,7 +1440,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       left -= n; big += n; bigCost += n * u[1]; bigParts.push(n + " × " + u[0]);
     });
     var dark = $("#e-dark").checked, method = methodVal();
-    var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
+    var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), color: $("#q-color").value, dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
     if (!P || g.category === "jacket" || g.category === "other") { r.custom = true; return r; }
     var own = g.category === "own", gt = 0;
     P.garmentTiers.forEach(function(t, i){ if (qty >= t) gt = i; });
@@ -1464,14 +1479,14 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     return r;
   }
   function estimateText(r){
-    var head = r.qty + " × " + garmentLabel(r.garment);
+    var head = r.qty + " × " + garmentLabel(r.garment) + (r.color && !r.custom ? ", " + r.color : "");
     if (r.custom) return head + ". Priced by the shop.";
     if (r.call) return head + ". " + r.call;
     if (!r.total) return head + ". " + (r.deco || METHOD_LABEL[r.method]) + ". " + (r.note || "Priced by the shop.");
     return head + (r.big ? " (" + r.bigLabel + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
   }
   function renderEstimate(){
-    renderFit();
+    renderFit(); renderColors();
     var r = computeEstimate(), m = r.method; lastEst = r;
     $("#e-garment-detail").textContent = r.garment.style ? r.garment.style + " · " + r.garment.name : "";
     $("#e-deco").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
@@ -1493,6 +1508,32 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     $("#est-body").innerHTML = html;
     $("#q-estimate").value = estimateText(r);
   }
+  /* ---------- Shirt color swatches (replace the light / dark question when a style has a color list) ---------- */
+  var CL = window.ARTCRAFT_COLORS || null, colorFor = null;
+  function pickedColor(){
+    var list = CL && CL.styles[currentGarment().id]; if (!list) return null;
+    var c = $$('#e-swatches input:checked')[0]; if (!c || c.value === "") return null;
+    return list.filter(function(x){ return x[0] === c.value; })[0] || null;
+  }
+  function renderColors(){
+    var g = currentGarment(), list = CL && CL.styles[g.id];
+    $("#e-colors").hidden = !list;
+    if (!list) { $("#e-swatches").innerHTML = ""; colorFor = null; $("#e-shade").hidden = false; $("#q-color").value = ""; return; }
+    if (colorFor !== g.id) {
+      var was = $$('#e-swatches input:checked')[0], wasKey = was ? was.getAttribute("data-key") : "white";
+      var keys = list.map(function(c){ return c[3]; }), keep = keys.indexOf(wasKey) >= 0 ? wasKey : (wasKey === "other" ? "other" : keys[0]);
+      $("#e-swatches").innerHTML = list.map(function(c){
+        return '<label class="swatch"><input type="radio" name="colorpick" value="' + esc(c[0]) + '" data-key="' + esc(c[3]) + '"' + (c[3] === keep ? " checked" : "") + '><i style="background:' + esc(c[1]) + '"></i>' + esc(c[0]) + '</label>';
+      }).join("") + '<label class="swatch"><input type="radio" name="colorpick" value="" data-key="other"' + (keep === "other" ? " checked" : "") + '><i class="other"></i>Other</label>';
+      colorFor = g.id;
+    }
+    var sel = pickedColor();
+    $("#e-shade").hidden = !!sel;
+    if (sel) { $("#e-dark").checked = sel[2] === "dark"; $("#e-light").checked = sel[2] !== "dark"; }
+    $("#q-color").value = sel ? sel[0] : "Other color (see description)";
+    $("#e-color-name").textContent = sel ? "(" + sel[0] + ")" : "(tell us below, and whether it is light or dark)";
+  }
+
   /* ---------- Fit checker: compare a shirt you own to the selected garment ---------- */
   var SZ = window.ARTCRAFT_SIZES || null;
   function inches(n){
@@ -1551,11 +1592,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     var r = lastEst, g = r.garment, btn = $("#q-submit"), sendErr = $("#err-send");
     sendErr.textContent = ""; btn.disabled = true; btn.textContent = "Sending...";
     var fd = new FormData(form);
-    fd.set("form-name", "quote");
+    fd.set("form-name", "quote"); fd.delete("colorpick");
     fd.set("garment", garmentLabel(g));
     fd.set("estimate", estimateText(r));
     fd.set("date", fmtDate($("#q-date").value));
-    if (r.custom) ["shade", "method", "front", "back", "sleeve", "special", "stitch", "logos", "names"].forEach(function(n){ fd.delete(n); });
+    if (r.custom) ["color", "shade", "method", "front", "back", "sleeve", "special", "stitch", "logos", "names"].forEach(function(n){ fd.delete(n); });
     else {
       fd.set("shade", r.dark ? "Dark or bright" : "White or light");
       fd.set("method", METHOD_LABEL[r.method]);
@@ -1574,7 +1615,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     var rows = [
       ["Company", $("#q-org").value.trim()],
       ["Contact", [name, email, $("#q-phone").value.trim()].filter(Boolean).join(" · ")],
-      ["Shirts", r.qty + " × " + garmentLabel(r.garment) + (r.custom ? "" : (r.dark ? ", dark or bright" : ", white or light"))],
+      ["Shirts", r.qty + " × " + garmentLabel(r.garment) + (r.custom ? "" : r.color ? ", " + r.color : (r.dark ? ", dark or bright" : ", white or light"))],
       ["Decoration", r.custom ? "" : (r.deco || METHOD_LABEL[r.method])],
       ["Description", $("#q-notes").value.trim()],
       ["Need it by", fmtDate($("#q-date").value)],

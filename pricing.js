@@ -31,7 +31,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "dt6000",
    "style": "DT6000",
-   "label": "Soft tee",
+   "label": "Soft ringspun tee",
    "name": "District Very Important Tee",
    "category": "tee",
    "prices": [
@@ -131,7 +131,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "dt6000y",
    "style": "DT6000Y",
-   "label": "Youth soft tee",
+   "label": "Youth soft ringspun tee",
    "name": "District Youth Very Important Tee",
    "category": "youth",
    "prices": null
