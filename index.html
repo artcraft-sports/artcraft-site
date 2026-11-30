@@ -1059,6 +1059,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       <p class="rush" id="est-sample" hidden><b>Sample prices.</b> Garment prices are placeholders until real SanMar costs are loaded.</p>
       <form id="q-form" class="est-form" name="quote" method="POST" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="form-name" value="quote">
+        <input type="hidden" name="subject" value="New quote request from the Artcraft website" data-remove-prefix>
+        <input type="hidden" name="summary" value="">
         <input type="hidden" name="segment" id="q-segment" value="">
         <input type="hidden" name="estimate" id="q-estimate" value="">
         <p class="sr" aria-hidden="true"><label>Leave this empty: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
@@ -1873,6 +1875,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (!fd.get("sizes")) fd.delete("sizes");
     fd.set("garment", garmentLabel(g));
     fd.set("estimate", estimateText(r));
+    fd.set("summary", orderSummary(r));
+    fd.set("subject", "Quote: " + ($("#q-org").value.trim() || $("#q-name").value.trim()) + " | " + r.qty + " x " + (g.label || g.name) + ($("#q-date").value ? " | need by " + new Date($("#q-date").value + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }) : ""));
     fd.set("date", fmtDate($("#q-date").value));
     if (r.custom) ["color", "shade", "method", "front", "back", "sleeve", "special", "stitch", "logos", "names"].forEach(function(n){ fd.delete(n); });
     else {
@@ -1888,6 +1892,49 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       .catch(function(){ sendErr.textContent = "Your request didn't go through. Check your connection and try again, or call (602) 955-7301."; })
       .then(function(){ btn.disabled = false; btn.textContent = "Send my request"; });
   });
+  /* Plain-text brief for the shop: who, what to order from SanMar, how to decorate, what the customer was quoted */
+  function orderSummary(r){
+    var g = r.garment, L = [], v = function(id){ return $(id).value.trim(); };
+    var days = daysUntil($("#q-date").value);
+    L.push("WHO", "  " + [v("#q-org"), v("#q-name")].filter(Boolean).join(" / "), "  " + [v("#q-email"), v("#q-phone")].filter(Boolean).join(" / "));
+    if ($("#q-date").value) L.push("  Need by: " + fmtDate($("#q-date").value) + (days >= 0 ? " (" + days + " days out)" : ""));
+    L.push("");
+    if (r.custom) L.push("ITEM", "  " + r.qty + " x " + g.name + " (priced by the shop, see description)");
+    else if (g.category === "own") L.push("GARMENTS", "  Customer supplies " + r.qty + " garments");
+    else {
+      L.push("GARMENTS TO ORDER FROM SANMAR");
+      var picked = pickedColor(), groups = { a: [], y: [], t: [] };
+      sizeCounts().forEach(function(c){
+        if (/^Youth /.test(c[0])) groups.y.push(c[1] + " " + c[0].replace(/^Youth /, "")); else if (/^\dT$/.test(c[0])) groups.t.push(c[1] + " " + c[0]); else groups.a.push(c[1] + " " + c[0]);
+      });
+      var count = function(list){ return list.reduce(function(t, x){ return t + parseInt(x, 10); }, 0); };
+      [["a", g.id], ["y", YOUTH_OF[g.id]], ["t", TODDLER_OF[g.id]]].forEach(function(k){
+        var list = groups[k[0]]; if (k[0] !== "a" && !list.length) return;
+        var st = garments().filter(function(x){ return x.id === k[1]; })[0]; if (!st) return;
+        var colorName = "see Color below";
+        if (picked) { var m = ((CL && CL.styles[st.id]) || []).filter(function(c){ return c[3] === picked[3]; })[0]; colorName = m ? m[0] : picked[0] + " (not a listed color in this style, confirm)"; }
+        else if ($("#q-color").value) colorName = $("#q-color").value;
+        L.push("  " + st.style + " - " + st.name + " - " + colorName);
+        L.push("    Sizes: " + (list.length ? list.join(", ") + " (" + count(list) + " pcs)" : r.qty + " pcs, size breakdown not given yet"));
+        L.push("    Catalog: https://www.sanmar.com/search?text=" + encodeURIComponent(st.style));
+        L.push("    Sizes and colors sheet: https://docs.companycasuals.com/productspecifications/SpecSheetMeasurements_" + encodeURIComponent(st.style) + ".pdf");
+      });
+      L.push("  Total pieces: " + r.qty);
+    }
+    L.push("", "DECORATION", "  " + (r.deco || METHOD_LABEL[r.method] || "See description"));
+    if (ART.front) L.push("  Front placement: " + $("#e-place").selectedOptions[0].text);
+    SIDES.forEach(function(sd){ if (ART[sd]) L.push("  " + SIDE_LABEL[sd] + " art file: " + ART[sd].name); });
+    if ($("#q-artcolors").value) L.push("  Ink colors seen in the art: " + $("#q-artcolors").value);
+    if (!ART.front && !ART.back && !ART.sleeve) L.push("  No artwork attached yet");
+    L.push("", "ESTIMATE THE CUSTOMER SAW");
+    if (r.total) {
+      L.push("  " + money(r.each) + " each x " + r.qty + (r.bigTotal ? " + " + money(r.bigTotal) + " bigger sizes" : "") + " + " + money(r.setupTotal) + " setup = " + money(r.total));
+      if (r.tbd) L.push("  Decoration only. Garment price was NOT included.");
+      if (r.youthN) L.push("  " + r.youthN + " toddler or youth pieces were priced at the adult garment price.");
+    } else L.push("  No price shown (" + (r.call || r.note || "priced by the shop") + ")");
+    if (v("#q-notes")) L.push("", "CUSTOMER NOTES", "  " + v("#q-notes").replace(/\n/g, "\n  "));
+    return L.join("\n");
+  }
   function showDone(r){
     var name = $("#q-name").value.trim(), email = $("#q-email").value.trim();
     var rows = [
