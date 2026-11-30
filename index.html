@@ -389,6 +389,21 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .swatch i.other{border:2px dashed var(--muted);background:var(--white)}
 .swatch:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F6F8FC;font-weight:600}
 .swatch:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
+.mock{margin:-6px 0 16px;text-align:center}
+.mock svg{display:block;width:100%;max-width:240px;height:auto;margin:0 auto}
+.mock-tabs{display:inline-flex;gap:0;margin-top:8px;border:2px solid var(--navy);border-radius:999px;overflow:hidden}
+.mock-tabs button{font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.06em;padding:8px 16px;border:0;background:var(--white);color:var(--navy);cursor:pointer}
+.mock-tabs button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
+.mock-note{color:var(--muted);font-size:13.5px;margin-top:8px}
+.art-tools{margin-top:16px}
+.art-tools .inline-check{margin:0 0 12px}
+.art-found{margin:0 0 12px;font-size:15.5px}
+.art-found b{display:block;margin-bottom:6px}
+.art-found .dots{display:flex;flex-wrap:wrap;gap:6px 12px;margin-bottom:6px}
+.art-found .dots span{display:inline-flex;align-items:center;gap:6px}
+.art-found i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(14,26,51,.35);flex:none}
+.art-found p{margin:0;font-size:15px}
+.art-found .warn{color:var(--accent);font-weight:600}
 .est-panel{margin-top:18px}
 .est-panel[hidden]{display:none}
 .est-note{color:var(--muted);font-size:15px;margin-top:4px}
@@ -1123,17 +1138,28 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           <div class="field" style="max-width:340px"><label for="q-date">Need it by <span class="hint">(optional)</span></label><input type="date" id="q-date" name="date"></div>
           <p class="rush" id="rush-note" hidden>That's a tight window. We'll confirm whether rush production fits.</p>
           <div class="drop">
-            <div class="file-row"><input type="file" id="q-art" name="art" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art">Attach your logo or artwork</label></div>
-            <div class="file-row"><input type="file" id="q-art2" name="art2" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art2">Add a second file</label></div>
-            <p>Optional. PNG, JPG, PDF, AI, EPS or SVG, up to 8 MB total.</p>
+            <div class="file-row"><input type="file" id="q-art" name="art" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art">Attach your front artwork or logo</label></div>
+            <div class="file-row"><input type="file" id="q-art2" name="art2" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art2">Add back artwork</label></div>
+            <p>Optional. PNG, JPG, PDF, AI, EPS or SVG, up to 8 MB total. PNG, JPG and SVG show on the shirt preview.</p>
             <ul class="art-list" id="art-list"></ul>
             <p class="err" id="err-art" role="alert"></p>
+          </div>
+          <div class="art-tools" id="art-tools" hidden>
+            <div id="art-found"></div>
+            <label class="inline-check" id="e-nobg-row"><input type="checkbox" id="e-nobg" checked> Remove the plain background from my art</label>
+            <div class="field" id="e-place-row" style="max-width:260px;margin-bottom:0"><label for="e-place">Front placement</label><select id="e-place" name="placement"><option value="full">Full front</option><option value="chest">Left chest</option></select></div>
+            <input type="hidden" name="artcolors" id="q-artcolors">
           </div>
         </fieldset>
       </form>
     </div>
     <aside class="quote-side">
       <div class="side-box est-summary" aria-live="polite">
+        <div class="mock" id="mock" hidden>
+          <svg id="mock-svg" viewBox="0 0 200 200" role="img" aria-label="Rough preview of your shirt"></svg>
+          <div class="mock-tabs" id="mock-tabs" hidden><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div>
+          <p class="mock-note" id="mock-note"></p>
+        </div>
         <div id="est-body"></div>
         <button type="submit" form="q-form" class="btn btn-gold" id="q-submit">Send my request</button>
         <p class="err send-err" id="err-send" role="alert"></p>
@@ -1486,7 +1512,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     return head + (r.big ? " (" + r.bigLabel + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
   }
   function renderEstimate(){
-    renderFit(); renderColors();
+    renderFit(); renderColors(); renderArtTools(); renderMock();
     var r = computeEstimate(), m = r.method; lastEst = r;
     $("#e-garment-detail").textContent = r.garment.style ? r.garment.style + " · " + r.garment.name : "";
     $("#e-deco").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
@@ -1533,6 +1559,139 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     $("#q-color").value = sel ? sel[0] : "Other color (see description)";
     $("#e-color-name").textContent = sel ? "(" + sel[0] + ")" : "(tell us below, and whether it is light or dark)";
   }
+
+  /* ---------- Shirt mockup: uploaded art on a drawn shirt, with a rough ink color count ---------- */
+  var ART = { front: null, back: null }, mockSide = "front";
+  var INK = [["White",255,255,255],["Black",20,20,20],["Grey",140,140,145],["Light grey",200,202,206],["Navy",27,42,74],["Royal blue",31,79,163],["Light blue",123,175,212],["Teal",0,128,128],
+    ["Red",200,16,46],["Maroon",107,31,51],["Orange",242,106,27],["Gold",242,169,0],["Yellow",250,225,50],["Green",0,152,95],["Dark green",30,77,58],["Lime",150,210,60],
+    ["Purple",75,42,123],["Pink",240,120,170],["Brown",100,65,40],["Tan",205,180,140]];
+  function dist(a, b){ var r = a[0] - b[0], g = a[1] - b[1], bl = a[2] - b[2]; return Math.sqrt(r * r + g * g + bl * bl); }
+  function hexRgb(h){ var n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function inkName(c){ var best = INK[0], bd = 1e9; INK.forEach(function(k){ var d = dist(c, [k[1], k[2], k[3]]); if (d < bd) { bd = d; best = k; } }); return best[0]; }
+  function analyzeArt(a){
+    var w = a.w, h = a.h, src = a.src.data, out = new Uint8ClampedArray(src), i, x, y;
+    /* background: uniform opaque corners */
+    var cs = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].map(function(c){ var o = (c[1] * w + c[0]) * 4; return [src[o], src[o + 1], src[o + 2], src[o + 3]]; });
+    var uniform = cs.every(function(c){ return c[3] > 250 && dist(c, cs[0]) < 30; });
+    a.hasBg = uniform;
+    if (uniform && a.removeBg) {
+      var bg = cs[0], seen = new Uint8Array(w * h), stack = [];
+      for (x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
+      for (y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
+      while (stack.length) {
+        var p = stack.pop(); if (seen[p]) continue; seen[p] = 1;
+        var o = p * 4; if (dist([src[o], src[o + 1], src[o + 2]], bg) > 46) continue;
+        out[o + 3] = 0; x = p % w; y = (p - x) / w;
+        if (x > 0) stack.push(p - 1); if (x < w - 1) stack.push(p + 1); if (y > 0) stack.push(p - w); if (y < h - 1) stack.push(p + w);
+      }
+    }
+    var x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) if (out[(y * w + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+    var cv = document.createElement("canvas"); cv.width = x1 - x0 + 1; cv.height = y1 - y0 + 1;
+    cv.getContext("2d").putImageData(new ImageData(out, w, h), -x0, -y0);
+    a.url = cv.toDataURL("image/png");
+    /* color count: coarse bins, merged into clusters */
+    var bins = {}, total = 0, step = Math.max(1, Math.floor(Math.sqrt(w * h / 40000)));
+    for (y = 0; y < h; y += step) for (x = 0; x < w; x += step) {
+      i = (y * w + x) * 4; if (out[i + 3] < 128) continue;
+      var k = (out[i] >> 4) << 8 | (out[i + 1] >> 4) << 4 | (out[i + 2] >> 4);
+      var b = bins[k] || (bins[k] = [0, 0, 0, 0]); b[0]++; b[1] += out[i]; b[2] += out[i + 1]; b[3] += out[i + 2]; total++;
+    }
+    var list = Object.keys(bins).map(function(k){ var b = bins[k]; return { n: b[0], c: [b[1] / b[0], b[2] / b[0], b[3] / b[0]] }; }).sort(function(p, q){ return q.n - p.n; });
+    var cl = [];
+    list.forEach(function(b){
+      var hit = null; for (var j = 0; j < cl.length; j++) if (dist(cl[j].c, b.c) < 58) { hit = cl[j]; break; }
+      if (hit) hit.n += b.n; else cl.push({ n: b.n, c: b.c });
+    });
+    var keep = cl.filter(function(c){ return total && c.n / total >= 0.015; }), covered = keep.reduce(function(t, c){ return t + c.n; }, 0) / (total || 1);
+    a.empty = !total;
+    a.photo = keep.length > 6 || (total > 0 && covered < 0.8);
+    a.colors = keep.slice(0, 8).map(function(c){ var rgb = c.c.map(Math.round); return { rgb: rgb, css: "rgb(" + rgb.join(",") + ")", name: inkName(rgb) }; });
+    /* one entry per ink name */
+    var names = {}; a.colors = a.colors.filter(function(c){ if (names[c.name]) return false; names[c.name] = 1; return true; });
+  }
+  function loadArt(side, file, done){
+    if (!file) { ART[side] = null; done(); return; }
+    var a = { name: file.name, removeBg: $("#e-nobg").checked };
+    if (!/^image\/(png|jpe?g|gif|webp|svg\+xml|bmp)$/i.test(file.type)) { a.nopreview = true; ART[side] = a; done(); return; }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var iw = img.naturalWidth || 400, ih = img.naturalHeight || 400, sc = Math.min(1, 500 / Math.max(iw, ih));
+      a.w = Math.max(1, Math.round(iw * sc)); a.h = Math.max(1, Math.round(ih * sc));
+      var cv = document.createElement("canvas"); cv.width = a.w; cv.height = a.h;
+      var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, a.w, a.h); URL.revokeObjectURL(url);
+      try { a.src = cx.getImageData(0, 0, a.w, a.h); analyzeArt(a); } catch (e) { a.nopreview = true; }
+      ART[side] = a; done();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); a.nopreview = true; ART[side] = a; done(); };
+    img.src = url;
+  }
+  function artChanged(side){
+    var a = ART[side];
+    if (a) { a.applied = null; mockSide = side; } else if (!ART[mockSide]) mockSide = "front";
+    renderEstimate();
+  }
+  function shirtRgb(){ var c = pickedColor(); return c ? hexRgb(c[1]) : null; }
+  function renderArtTools(){
+    var any = ART.front || ART.back; $("#art-tools").hidden = !any; if (!any) { $("#q-artcolors").value = ""; return; }
+    var shirt = shirtRgb(), html = "", summary = [];
+    ["front", "back"].forEach(function(side){
+      var a = ART[side]; if (!a) return;
+      var label = side === "front" ? "Front art" : "Back art";
+      if (a.nopreview) { html += '<div class="art-found"><b>' + label + '</b><p>No preview for this file type. We\'ll count the colors and send a proof.</p></div>'; return; }
+      if (a.empty) { html += '<div class="art-found"><b>' + label + '</b><p>We couldn\'t read any artwork in this file.</p></div>'; return; }
+      if (a.photo) {
+        html += '<div class="art-found"><b>' + label + ': looks full-color</b><p>Photos and gradients print best with DTG or DTF. Pick DTG / DTF above for this one.</p></div>';
+        summary.push(label + ": full-color (auto-detected)"); return;
+      }
+      var clash = shirt && a.colors.length > 1 ? a.colors.filter(function(c){ return dist(c.rgb, shirt) < 55; })[0] : null;
+      var inks = a.colors.filter(function(c){ return c !== clash; }), n = inks.length, sel = $(side === "front" ? "#e-front" : "#e-back");
+      if (a.applied !== n) { sel.value = String(Math.min(6, n)); a.applied = n; }
+      html += '<div class="art-found"><b>' + label + ': we count ' + n + ' ink color' + (n > 1 ? 's' : '') + '</b><div class="dots">' +
+        inks.map(function(c){ return '<span><i style="background:' + c.css + '"></i>' + esc(c.name) + '</span>'; }).join("") + '</div>' +
+        (clash ? '<p>The ' + esc(clash.name.toLowerCase()) + ' in your art matches the shirt color, so the shirt shows through there and it isn\'t counted as an ink.</p>' : '') +
+        '<p>We set ' + (side === "front" ? "Front" : "Back") + ' to ' + Math.min(6, n) + ' color' + (n > 1 ? 's' : '') + ' for a screen print price. Change it if that looks off.</p></div>';
+      summary.push(label + ": " + inks.map(function(c){ return c.name; }).join(", ") + (clash ? " (" + clash.name.toLowerCase() + " left as shirt color)" : "") + " (auto-detected)");
+    });
+    $("#art-found").innerHTML = html;
+    $("#e-nobg-row").hidden = !["front", "back"].some(function(sd){ return ART[sd] && ART[sd].hasBg; });
+    $("#e-place-row").hidden = !ART.front;
+    $("#q-artcolors").value = summary.join(". ");
+  }
+  var MOCK = {
+    tee: "M62 24 Q100 48 138 24 L186 46 L196 94 L160 102 L160 190 L40 190 L40 102 L4 94 L14 46 Z",
+    teeBack: "M62 24 Q100 33 138 24 L186 46 L196 94 L160 102 L160 190 L40 190 L40 102 L4 94 L14 46 Z",
+    ls: "M62 24 Q100 48 138 24 L180 42 L198 172 L174 176 L160 98 L160 190 L40 190 L40 98 L26 176 L2 172 L20 42 Z",
+    lsBack: "M62 24 Q100 33 138 24 L180 42 L198 172 L174 176 L160 98 L160 190 L40 190 L40 98 L26 176 L2 172 L20 42 Z"
+  };
+  function renderMock(){
+    var g = currentGarment(), box = $("#mock");
+    var show = !/^(cap|jacket|other)$/.test(g.category); box.hidden = !show; if (!show) return;
+    var hood = /^pc78/.test(g.id), polo = g.category === "polo" || g.id === "y500", ls = hood || g.category === "longsleeve" || g.id === "pc54yls";
+    var picked = pickedColor(), fill = picked ? picked[1] : ($("#e-dark").checked ? "#2B3550" : "#F4F5F7");
+    if (mockSide === "back" && !ART.back) mockSide = "front";
+    var back = mockSide === "back", a = ART[mockSide], line = 'stroke="rgba(14,26,51,.4)" stroke-width="2" stroke-linejoin="round"';
+    var svg = '<path d="' + MOCK[(ls ? "ls" : "tee") + (back ? "Back" : "")] + '" fill="' + esc(fill) + '" ' + line + '></path>';
+    if (hood) svg += back ? '<path d="M60 26 Q100 -12 140 26 Q100 46 60 26 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M60 26 Q100 -12 140 26 Q100 46 60 26 Z" fill="rgba(0,0,0,.1)"></path>'
+      : '<path d="M62 24 Q100 -8 138 24 Q100 50 62 24 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 Q100 -8 138 24 Q100 50 62 24 Z" fill="rgba(0,0,0,.14)"></path><path d="M68 142 H132 L140 176 H60 Z" fill="rgba(0,0,0,.07)" ' + line + '></path>';
+    if (polo) svg += back ? '<path d="M62 24 Q100 10 138 24 Q100 36 62 24 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 Q100 10 138 24 Q100 36 62 24 Z" fill="rgba(0,0,0,.1)"></path>'
+      : '<path d="M62 24 L100 46 L82 62 Z M138 24 L100 46 L118 62 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 L100 46 L82 62 Z M138 24 L100 46 L118 62 Z" fill="rgba(0,0,0,.1)"></path><path d="M100 46 V82" ' + line + ' fill="none"></path>';
+    var chest = !back && $("#e-place").value === "chest";
+    var r = back ? [62, 46, 76, 100] : chest ? [108, 62, 28, 28] : hood ? [66, 66, 68, 68] : polo ? [66, 86, 68, 72] : [64, 62, 72, 88];
+    if (a && a.url) svg += '<image href="' + a.url + '" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" preserveAspectRatio="xMid' + (chest ? "YMid" : "YMin") + ' meet"></image>';
+    else if (a && a.nopreview) svg += '<text x="100" y="110" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" font-size="13" fill="#8A93A6">ART ATTACHED</text>';
+    $("#mock-svg").innerHTML = svg;
+    $("#mock-tabs").hidden = !(ART.front && ART.back);
+    $$("#mock-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === mockSide)); });
+    $("#mock-note").textContent = (ART.front || ART.back) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below to see it on the shirt.";
+  }
+  $("#mock-tabs").addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; mockSide = b.getAttribute("data-side"); renderMock(); });
+  $("#q-art").addEventListener("change", function(){ loadArt("front", this.files[0], function(){ artChanged("front"); }); });
+  $("#q-art2").addEventListener("change", function(){ loadArt("back", this.files[0], function(){ artChanged("back"); }); });
+  $("#e-nobg").addEventListener("change", function(){
+    ["front", "back"].forEach(function(sd){ var a = ART[sd]; if (a && a.src) { a.removeBg = $("#e-nobg").checked; analyzeArt(a); artChanged(sd); } });
+  });
 
   /* ---------- Fit checker: compare a shirt you own to the selected garment ---------- */
   var SZ = window.ARTCRAFT_SIZES || null;
@@ -1593,6 +1752,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     sendErr.textContent = ""; btn.disabled = true; btn.textContent = "Sending...";
     var fd = new FormData(form);
     fd.set("form-name", "quote"); fd.delete("colorpick");
+    if (!ART.front) fd.delete("placement"); else fd.set("placement", $("#e-place").selectedOptions[0].text);
+    if (!fd.get("artcolors")) fd.delete("artcolors");
     fd.set("garment", garmentLabel(g));
     fd.set("estimate", estimateText(r));
     fd.set("date", fmtDate($("#q-date").value));
@@ -1629,7 +1790,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     window.scrollTo(0, 0); $("#q-done").focus({ preventScroll: true });
   }
   function resetQuote(){
-    form.reset(); $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
+    form.reset(); ART.front = ART.back = null; mockSide = "front"; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
     $$(".err", form).forEach(function(p){ p.textContent = ""; });
     $$("[aria-invalid]", form).forEach(function(f){ f.removeAttribute("aria-invalid"); });
     $("#q-grid").hidden = false; $("#q-done").hidden = true;
