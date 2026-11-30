@@ -1036,7 +1036,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
         <fieldset class="q-step">
           <legend>2. Describe your shirts</legend>
           <div class="two">
-            <div class="field"><label for="e-garment">Garment</label><select id="e-garment" name="garment"></select></div>
+            <div class="field"><label for="e-garment">Garment</label><select id="e-garment" name="garment" aria-describedby="e-garment-detail"></select><p class="hint" id="e-garment-detail"></p></div>
             <div class="field"><label for="e-qty">How many</label><input type="number" id="e-qty" name="qty" min="12" step="1" value="24" inputmode="numeric" aria-describedby="err-qty"><p class="err" id="err-qty"></p></div>
           </div>
           <details class="fit-check" id="fit-check" hidden>
@@ -1403,14 +1403,14 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   function fmtDate(iso){ return iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "long", day: "numeric", year: "numeric" }) : ""; }
   function garments(){ return (P ? P.garments : []).concat(EXTRA); }
   function currentGarment(){ var id = $("#e-garment").value; return garments().filter(function(g){ return g.id === id; })[0] || garments()[0]; }
-  function garmentLabel(g){ return g.style ? g.style + " " + g.name : g.name; }
+  function garmentLabel(g){ return (g.label || g.name) + (g.style ? " (" + g.style + ")" : ""); }
   function methodVal(){ var m = $$('input[name="method"]:checked')[0]; return m ? m.value : "screen"; }
 
   (function buildGarmentSelect(){
     var groups = {}, order = [];
     garments().forEach(function(g){ var c = CAT_LABEL[g.category] || "Other"; if (!groups[c]) { groups[c] = []; order.push(c); } groups[c].push(g); });
     $("#e-garment").innerHTML = order.map(function(c){
-      return '<optgroup label="' + esc(c) + '">' + groups[c].map(function(g){ return '<option value="' + esc(g.id) + '">' + esc((g.style ? g.style + " · " : "") + g.name) + '</option>'; }).join("") + '</optgroup>';
+      return '<optgroup label="' + esc(c) + '">' + groups[c].map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.label || g.name) + '</option>'; }).join("") + '</optgroup>';
     }).join("");
     $("#q-date").min = todayISO();
     if (P) P.sizeUpcharge.forEach(function(u){ var h = $('#e-sizes [data-up="' + u[0] + '"]'); if (h) h.textContent = "(+" + money(u[1]).replace(".00", "") + " each)"; });
@@ -1473,6 +1473,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   function renderEstimate(){
     renderFit();
     var r = computeEstimate(), m = r.method; lastEst = r;
+    $("#e-garment-detail").textContent = r.garment.style ? r.garment.style + " · " + r.garment.name : "";
     $("#e-deco").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
     $("#e-screen").hidden = m !== "screen"; $("#e-emb").hidden = m !== "embroidery";
     $("#e-digital").hidden = m !== "digital"; $("#e-applique").hidden = m !== "applique"; $("#e-unsure").hidden = m !== "unsure";
@@ -1511,7 +1512,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       var s = d.sizes[hit], off = s[1] - w, msg;
       if (off > 1.25 && hit === 0) msg = "Your shirt is smaller than our smallest size in this style. Ask the shop about smaller sizes.";
       else if (off < -1.25 && hit === d.sizes.length - 1) msg = "Your shirt is bigger than our largest listed size in this style. Ask the shop about larger sizes.";
-      else msg = "This " + g.style + " is " + inches(s[1]) + " wide" + (s[2] ? " and " + inches(s[2]) + " long" : "") + ". Width is " + fitDiff(off, "wider than", "narrower than") + (Math.abs(off) < 0.2 ? " as" : "") + " your shirt" +
+      else msg = "This size is " + inches(s[1]) + " wide" + (s[2] ? " and " + inches(s[2]) + " long" : "") + ". Width is " + fitDiff(off, "wider than", "narrower than") + (Math.abs(off) < 0.2 ? " as" : "") + " your shirt" +
         (l >= 10 && l <= 45 && s[2] ? ", and length is " + fitDiff(s[2] - l, "longer", "shorter") : "") + ".";
       if (msg.charAt(0) === "T") {
         if (off <= -0.5 && d.sizes[hit + 1]) msg += " For more room, " + d.sizes[hit + 1][0] + " is " + inches(d.sizes[hit + 1][1]) + " wide.";

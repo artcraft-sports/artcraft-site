@@ -7,6 +7,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "pc54",
    "style": "PC54",
+   "label": "Basic cotton tee",
    "name": "Port & Company Core Cotton Tee",
    "category": "tee",
    "prices": [
@@ -18,6 +19,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "pc61",
    "style": "PC61",
+   "label": "Heavier cotton tee",
    "name": "Port & Company Essential Tee",
    "category": "tee",
    "prices": [
@@ -29,7 +31,8 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "dt6000",
    "style": "DT6000",
-   "name": "District Very Important Tee (soft blend)",
+   "label": "Soft tee",
+   "name": "District Very Important Tee",
    "category": "tee",
    "prices": [
     8.0,
@@ -40,7 +43,8 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "st450",
    "style": "ST450",
-   "name": "Sport-Tek PosiCharge Competitor Cotton Touch Tee (performance)",
+   "label": "Performance tee, cotton feel",
+   "name": "Sport-Tek PosiCharge Competitor Cotton Touch Tee",
    "category": "tee",
    "prices": [
     12.0,
@@ -51,13 +55,15 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "st350",
    "style": "ST350",
-   "name": "Sport-Tek PosiCharge Competitor Tee (performance)",
+   "label": "Performance tee, lightweight",
+   "name": "Sport-Tek PosiCharge Competitor Tee",
    "category": "tee",
    "prices": null
   },
   {
    "id": "pc54ls",
    "style": "PC54LS",
+   "label": "Cotton long sleeve tee",
    "name": "Port & Company Core Cotton Long Sleeve Tee",
    "category": "longsleeve",
    "prices": [
@@ -69,7 +75,8 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "st450ls",
    "style": "ST450LS",
-   "name": "Sport-Tek Long Sleeve PosiCharge Competitor Cotton Touch Tee (performance)",
+   "label": "Performance long sleeve tee",
+   "name": "Sport-Tek Long Sleeve PosiCharge Competitor Cotton Touch Tee",
    "category": "longsleeve",
    "prices": [
     14.5,
@@ -80,6 +87,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "pc78h",
    "style": "PC78H",
+   "label": "Pullover hoodie",
    "name": "Port & Company Core Fleece Pullover Hoodie",
    "category": "hoodie",
    "prices": null
@@ -87,6 +95,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "k500",
    "style": "K500",
+   "label": "Classic polo",
    "name": "Port Authority Silk Touch Polo",
    "category": "polo",
    "prices": [
@@ -98,6 +107,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "st650",
    "style": "ST650",
+   "label": "Performance polo",
    "name": "Sport-Tek Micropique Sport-Wick Polo",
    "category": "polo",
    "prices": null
@@ -105,6 +115,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "pc54y",
    "style": "PC54Y",
+   "label": "Youth basic cotton tee",
    "name": "Port & Company Youth Core Cotton Tee",
    "category": "youth",
    "prices": null
@@ -112,6 +123,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "pc61y",
    "style": "PC61Y",
+   "label": "Youth heavier cotton tee",
    "name": "Port & Company Youth Essential Tee",
    "category": "youth",
    "prices": null
@@ -119,27 +131,31 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "dt6000y",
    "style": "DT6000Y",
-   "name": "District Youth Very Important Tee (soft blend)",
+   "label": "Youth soft tee",
+   "name": "District Youth Very Important Tee",
    "category": "youth",
    "prices": null
   },
   {
    "id": "yst450",
    "style": "YST450",
-   "name": "Sport-Tek Youth PosiCharge Competitor Cotton Touch Tee (performance)",
+   "label": "Youth performance tee, cotton feel",
+   "name": "Sport-Tek Youth PosiCharge Competitor Cotton Touch Tee",
    "category": "youth",
    "prices": null
   },
   {
    "id": "yst350",
    "style": "YST350",
-   "name": "Sport-Tek Youth PosiCharge Competitor Tee (performance)",
+   "label": "Youth performance tee, lightweight",
+   "name": "Sport-Tek Youth PosiCharge Competitor Tee",
    "category": "youth",
    "prices": null
   },
   {
    "id": "pc54yls",
    "style": "PC54YLS",
+   "label": "Youth cotton long sleeve tee",
    "name": "Port & Company Youth Long Sleeve Core Cotton Tee",
    "category": "youth",
    "prices": null
@@ -147,6 +163,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "pc78yh",
    "style": "PC78YH",
+   "label": "Youth pullover hoodie",
    "name": "Port & Company Youth Core Fleece Pullover Hoodie",
    "category": "youth",
    "prices": null
@@ -154,6 +171,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "y500",
    "style": "Y500",
+   "label": "Youth classic polo",
    "name": "Port Authority Youth Silk Touch Polo",
    "category": "youth",
    "prices": null
@@ -161,13 +179,15 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "car54t",
    "style": "CAR54T",
-   "name": "Port & Company Toddler Core Cotton Tee (2T to 4T)",
+   "label": "Toddler cotton tee (2T to 4T)",
+   "name": "Port & Company Toddler Core Cotton Tee",
    "category": "toddler",
    "prices": null
   },
   {
    "id": "c112",
    "style": "C112",
+   "label": "Trucker cap",
    "name": "Port Authority Snapback Trucker Cap",
    "category": "cap",
    "prices": [
@@ -179,6 +199,7 @@ window.ARTCRAFT_PRICING = {
   {
    "id": "own",
    "style": "",
+   "label": "I'll bring my own garments",
    "name": "Your own garments (you supply them)",
    "category": "own",
    "prices": null
