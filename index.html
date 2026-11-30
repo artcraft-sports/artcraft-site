@@ -406,6 +406,16 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .art-found i{width:18px;height:18px;border-radius:50%;border:1px solid rgba(14,26,51,.35);flex:none}
 .art-found p{margin:0;font-size:15px}
 .art-found .warn{color:var(--accent);font-weight:600}
+.size-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}
+.size-cell{border:2px solid var(--line);border-radius:6px;padding:9px 6px 7px;text-align:center;display:flex;flex-direction:column;gap:3px;align-items:center;cursor:text}
+.size-cell b{font:800 20px/1 var(--f-head)}
+.size-cell small{color:var(--muted);font-size:12.5px;line-height:1.3}
+.size-cell small.up{color:var(--ink);font-weight:600}
+.size-cell input{width:100%;font:inherit;font-size:16px;text-align:center;padding:6px 2px;border:2px solid var(--line);border-radius:4px;margin-top:auto;background:var(--white)}
+.size-cell input:focus{border-color:var(--navy);outline:3px solid var(--focus);outline-offset:1px}
+.size-cell.has{border-color:var(--navy);background:#F6F8FC}
+.size-cell.match{border-color:var(--accent)}
+.size-cell .tag{font-size:11px;line-height:1.2;color:var(--accent);font-weight:700;text-transform:uppercase}
 .est-panel{margin-top:18px}
 .est-panel[hidden]{display:none}
 .est-note{color:var(--muted);font-size:15px;margin-top:4px}
@@ -1062,7 +1072,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           <legend>2. Describe your shirts</legend>
           <div class="two">
             <div class="field"><label for="e-garment">Garment</label><select id="e-garment" name="garment" aria-describedby="e-garment-detail"></select><p class="hint" id="e-garment-detail"></p></div>
-            <div class="field"><label for="e-qty">How many</label><input type="number" id="e-qty" name="qty" min="12" step="1" value="24" inputmode="numeric" aria-describedby="err-qty"><p class="err" id="err-qty"></p></div>
+            <div class="field"><label for="e-qty">How many</label><input type="number" id="e-qty" name="qty" min="12" step="1" value="24" inputmode="numeric" aria-describedby="err-qty"><p class="hint" id="e-qty-hint" hidden>Added up from the sizes below.</p><p class="err" id="err-qty"></p></div>
           </div>
           <details class="fit-check" id="fit-check" hidden>
             <summary>How will it fit? <small>Compare it to a shirt you own</small></summary>
@@ -1088,6 +1098,12 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
             <div id="fit-table"></div>
             <p class="fit-fine" id="fit-fine"></p>
           </details>
+          <div class="field" id="e-sizegrid-wrap" hidden>
+            <span style="font-weight:600" id="e-sizegrid-label">How many of each size? <span class="hint">(optional)</span></span>
+            <div class="size-grid" id="e-sizegrid" role="group" aria-labelledby="e-sizegrid-label"></div>
+            <p class="hint" id="e-sizegrid-note"></p>
+            <input type="hidden" name="sizes" id="q-sizes">
+          </div>
           <div id="e-deco">
             <div class="field" id="e-colors" hidden>
               <span id="e-colors-label" style="font-weight:600">Shirt color <span class="hint" id="e-color-name"></span></span>
@@ -1104,6 +1120,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           <div class="drop">
             <div class="file-row"><input type="file" id="q-art" name="art" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art">Attach your front artwork or logo</label></div>
             <div class="file-row"><input type="file" id="q-art2" name="art2" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art2">Add back artwork</label></div>
+            <div class="file-row"><input type="file" id="q-art3" name="art3" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art3">Add sleeve artwork</label></div>
             <p>Optional. PNG, JPG, PDF, AI, EPS or SVG, up to 8 MB total. PNG, JPG and SVG show on the shirt preview.</p>
             <ul class="art-list" id="art-list"></ul>
             <p class="err" id="err-art" role="alert"></p>
@@ -1125,7 +1142,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
             </div>
             <div class="est-panel" id="e-screen">
               <p class="est-note" id="e-screen-lead" style="margin:0 0 10px"></p>
-              <div class="three"><div class="field"><label for="e-front">Front</label><select id="e-front" name="front"><option value="0">None</option><option value="1" selected>1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-front" hidden></p></div><div class="field"><label for="e-back">Back</label><select id="e-back" name="back"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-back" hidden></p></div><div class="field"><label for="e-sleeve">Sleeve</label><select id="e-sleeve" name="sleeve"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div></div>
+              <div class="three"><div class="field"><label for="e-front">Front</label><select id="e-front" name="front"><option value="0">None</option><option value="1" selected>1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-front" hidden></p></div><div class="field"><label for="e-back">Back</label><select id="e-back" name="back"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-back" hidden></p></div><div class="field"><label for="e-sleeve">Sleeve</label><select id="e-sleeve" name="sleeve"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-sleeve" hidden></p></div></div>
               <label class="inline-check" style="margin:4px 0 0"><input type="checkbox" id="e-special" name="special" value="Yes"> Metallic, puff or other special ink</label>
             </div>
             <div class="est-panel" id="e-emb" hidden>
@@ -1150,11 +1167,6 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           </div>
           <p class="est-note" id="e-custom" hidden>We'll price this one on your quote. Describe it below.</p>
           <div class="field" style="margin-top:18px"><label for="q-notes">Describe it <span class="hint">(colors, sizes, logo, anything else)</span></label><textarea id="q-notes" name="notes" placeholder="e.g. Navy tees, white logo on the front, names on the back, youth M to adult XL"></textarea></div>
-          <div class="three" id="e-sizes">
-            <div class="field"><label for="e-2xl">How many 2XL <span class="hint" data-up="2XL">(optional)</span></label><input type="number" id="e-2xl" name="size-2xl" min="0" step="1" value="0" inputmode="numeric"></div>
-            <div class="field"><label for="e-3xl">How many 3XL <span class="hint" data-up="3XL">(optional)</span></label><input type="number" id="e-3xl" name="size-3xl" min="0" step="1" value="0" inputmode="numeric"></div>
-            <div class="field"><label for="e-4xl">How many 4XL <span class="hint" data-up="4XL">(optional)</span></label><input type="number" id="e-4xl" name="size-4xl" min="0" step="1" value="0" inputmode="numeric"></div>
-          </div>
           <div class="field" style="max-width:340px"><label for="q-date">Need it by <span class="hint">(optional)</span></label><input type="date" id="q-date" name="date"></div>
           <p class="rush" id="rush-note" hidden>That's a tight window. We'll confirm whether rush production fits.</p>
         </fieldset>
@@ -1461,19 +1473,17 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       return '<optgroup label="' + esc(c) + '">' + groups[c].map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.label || g.name) + '</option>'; }).join("") + '</optgroup>';
     }).join("");
     $("#q-date").min = todayISO();
-    if (P) P.sizeUpcharge.forEach(function(u){ var h = $('#e-sizes [data-up="' + u[0] + '"]'); if (h) h.textContent = "(+" + money(u[1]).replace(".00", "") + " each)"; });
   })();
 
   function computeEstimate(){
-    var g = currentGarment(), qty = intVal("#e-qty", 1), left = qty, big = 0, bigCost = 0, bigParts = [];
-    var noBig = /^(youth|toddler|cap)$/.test(g.category);
-    $("#e-sizes").hidden = noBig;
-    (P && !noBig ? P.sizeUpcharge : []).forEach(function(u){
-      var n = Math.min(intVal("#e-" + u[0].toLowerCase(), 0), left); if (!n) return;
-      left -= n; big += n; bigCost += n * u[1]; bigParts.push(n + " × " + u[0]);
+    var g = currentGarment(), qty = intVal("#e-qty", 1), big = 0, bigCost = 0, bigParts = [], bySize = {};
+    sizeCounts().forEach(function(c){ bySize[c[0]] = c[1]; });
+    (P && !/^(youth|toddler|cap)$/.test(g.category) ? P.sizeUpcharge : []).forEach(function(u){
+      var n = bySize[u[0]] || 0; if (!n) return;
+      big += n; bigCost += n * u[1]; bigParts.push(n + " × " + u[0]);
     });
     var dark = $("#e-dark").checked, method = methodVal();
-    var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), color: $("#q-color").value, dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
+    var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), sizes: $("#q-sizes").value, color: $("#q-color").value, dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
     if (!P || g.category === "jacket" || g.category === "other") { r.custom = true; return r; }
     var own = g.category === "own", gt = 0;
     P.garmentTiers.forEach(function(t, i){ if (qty >= t) gt = i; });
@@ -1516,10 +1526,10 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (r.custom) return head + ". Priced by the shop.";
     if (r.call) return head + ". " + r.call;
     if (!r.total) return head + ". " + (r.deco || METHOD_LABEL[r.method]) + ". " + (r.note || "Priced by the shop.");
-    return head + (r.big ? " (" + r.bigLabel + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
+    return head + (r.sizes ? " (" + r.sizes + ")" : "") + ". " + r.deco + ". Estimate " + money(r.each) + " each + " + money(r.setupTotal) + " setup = " + money(r.total) + " total." + (r.tbd ? " Decoration only. Garments priced on your quote." : "");
   }
   function renderEstimate(){
-    renderFit(); renderColors(); renderArtTools(); renderMock();
+    renderFit(); renderSizeGrid(); renderColors(); renderArtTools(); renderMock();
     var r = computeEstimate(), m = r.method; lastEst = r;
     $("#e-garment-detail").textContent = r.garment.style ? r.garment.style + " · " + r.garment.name : "";
     $("#e-deco").hidden = r.custom; $("#e-deco2").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
@@ -1568,7 +1578,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   }
 
   /* ---------- Shirt mockup: uploaded art on a drawn shirt, with a rough ink color count ---------- */
-  var ART = { front: null, back: null }, mockSide = "front";
+  var ART = { front: null, back: null, sleeve: null }, mockSide = "front";
+  var SIDES = ["front", "back", "sleeve"], SIDE_LABEL = { front: "Front", back: "Back", sleeve: "Sleeve" };
   var INK = [["White",255,255,255],["Black",20,20,20],["Grey",140,140,145],["Light grey",200,202,206],["Navy",27,42,74],["Royal blue",31,79,163],["Light blue",123,175,212],["Teal",0,128,128],
     ["Red",200,16,46],["Maroon",107,31,51],["Orange",242,106,27],["Gold",242,169,0],["Yellow",250,225,50],["Green",0,152,95],["Dark green",30,77,58],["Lime",150,210,60],
     ["Purple",75,42,123],["Pink",240,120,170],["Brown",100,65,40],["Tan",205,180,140]];
@@ -1659,15 +1670,15 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   }
   function artChanged(side){
     var a = ART[side];
-    if (a) { a.applied = null; mockSide = side; } else if (!ART[mockSide]) mockSide = "front";
+    if (a) { a.applied = null; if (side !== "sleeve") mockSide = side; } else if (!ART[mockSide]) mockSide = "front";
     renderEstimate();
   }
   function shirtRgb(){ var c = pickedColor(); return c ? hexRgb(c[1]) : null; }
   function renderArtTools(){
-    var any = ART.front || ART.back; $("#art-tools").hidden = !any;
+    var any = ART.front || ART.back || ART.sleeve; $("#art-tools").hidden = !any;
     var shirt = shirtRgb(), html = "", summary = [];
-    ["front", "back"].forEach(function(side){
-      var a = ART[side], tag = $("#src-" + side), label = side === "front" ? "Front art" : "Back art", spot = side === "front" ? "Front" : "Back";
+    SIDES.forEach(function(side){
+      var a = ART[side], tag = $("#src-" + side), label = SIDE_LABEL[side] + " art";
       tag.hidden = true; tag.className = "hint art-src";
       if (!a) return;
       if (a.nopreview) { html += '<div class="art-found"><b>' + label + ' attached</b><p>No preview for this file type. We\'ll confirm the ink colors on your proof.</p></div>'; return; }
@@ -1678,7 +1689,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
         summary.push(label + ": full-color (auto-detected)"); return;
       }
       var clash = shirt && a.colors.length > 1 ? a.colors.filter(function(c){ return dist(c.rgb, shirt) < 55; })[0] : null;
-      var inks = a.colors.filter(function(c){ return c !== clash; }), n = inks.length, sel = $(side === "front" ? "#e-front" : "#e-back"), want = String(Math.min(6, n));
+      var inks = a.colors.filter(function(c){ return c !== clash; }), n = inks.length, sel = $("#e-" + side), want = String(Math.min(6, n));
       if (a.applied !== n) { sel.value = want; a.applied = n; }
       html += '<div class="art-found"><b>' + label + ': ' + n + ' ink color' + (n > 1 ? 's' : '') + ' found</b><div class="dots">' +
         inks.map(function(c){ return '<span><i style="background:' + c.css + '"></i>' + esc(c.name) + '</span>'; }).join("") + '</div>' +
@@ -1689,7 +1700,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       summary.push(label + ": " + inks.map(function(c){ return c.name; }).join(", ") + (clash ? " (" + clash.name.toLowerCase() + " left as shirt color)" : "") + " (auto-detected)");
     });
     $("#art-found").innerHTML = html;
-    $("#e-nobg-row").hidden = !["front", "back"].some(function(sd){ return ART[sd] && ART[sd].hasBg; });
+    $("#e-nobg-row").hidden = !SIDES.some(function(sd){ return ART[sd] && ART[sd].hasBg; });
     $("#e-place-row").hidden = !ART.front;
     $("#q-artcolors").value = summary.join(". ");
     $("#e-screen-lead").textContent = any ? "Ink colors for each spot. Counts from your art are filled in; change any that look off." : "No artwork yet? Pick how many ink colors each spot will have.";
@@ -1716,17 +1727,52 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     var r = back ? [62, 46, 76, 100] : chest ? [108, 62, 28, 28] : hood ? [66, 66, 68, 68] : polo ? [66, 86, 68, 72] : [64, 62, 72, 88];
     if (a && a.url) svg += '<image href="' + a.url + '" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" preserveAspectRatio="xMid' + (chest ? "YMid" : "YMin") + ' meet"></image>';
     else if (a && a.nopreview) svg += '<text x="100" y="110" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" font-size="13" fill="#8A93A6">ART ATTACHED</text>';
+    var sl = ART.sleeve;
+    if (!back && sl && sl.url) svg += '<image href="' + sl.url + '" x="' + (ls ? 15 : 13) + '" y="' + (ls ? 56 : 60) + '" width="22" height="22" preserveAspectRatio="xMidYMid meet"></image>';
     $("#mock-svg").innerHTML = svg;
     $("#mock-tabs").hidden = !(ART.front && ART.back);
     $$("#mock-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === mockSide)); });
-    $("#mock-note").textContent = (ART.front || ART.back) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below to see it on the shirt.";
+    $("#mock-note").textContent = (ART.front || ART.back || ART.sleeve) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below to see it on the shirt.";
   }
   $("#mock-tabs").addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; mockSide = b.getAttribute("data-side"); renderMock(); });
   $("#q-art").addEventListener("change", function(){ loadArt("front", this.files[0], function(){ artChanged("front"); }); });
   $("#q-art2").addEventListener("change", function(){ loadArt("back", this.files[0], function(){ artChanged("back"); }); });
+  $("#q-art3").addEventListener("change", function(){ loadArt("sleeve", this.files[0], function(){ artChanged("sleeve"); }); });
   $("#e-nobg").addEventListener("change", function(){
-    ["front", "back"].forEach(function(sd){ var a = ART[sd]; if (a && a.src) { a.removeBg = $("#e-nobg").checked; analyzeArt(a); artChanged(sd); } });
+    SIDES.forEach(function(sd){ var a = ART[sd]; if (a && a.src) { a.removeBg = $("#e-nobg").checked; analyzeArt(a); artChanged(sd); } });
   });
+
+  /* ---------- Quantity by size, with each size's measurements ---------- */
+  var sizeFor = null, fitHitLabel = null;
+  function sizeBase(l){ return l.replace(/\s*\(.*\)$/, ""); }
+  function sizeCounts(){ var out = []; $$("#e-sizegrid input").forEach(function(i){ var n = parseInt(i.value, 10); if (n > 0) out.push([i.getAttribute("data-size"), n]); }); return out; }
+  function renderSizeGrid(){
+    var g = currentGarment(), d = SZ && SZ.styles[g.id];
+    $("#e-sizegrid-wrap").hidden = !d;
+    if (!d) { if (sizeFor) { $("#e-sizegrid").innerHTML = ""; sizeFor = null; } }
+    else if (sizeFor !== g.id) {
+      var old = {}, up = {}; sizeCounts().forEach(function(c){ old[c[0]] = c[1]; });
+      if (P && !/^(youth|toddler)$/.test(g.category)) P.sizeUpcharge.forEach(function(u){ up[u[0]] = u[1]; });
+      $("#e-sizegrid").innerHTML = d.sizes.map(function(sz){
+        var base = sizeBase(sz[0]), num = (sz[0].match(/\((.*)\)/) || [])[1];
+        return '<label class="size-cell" data-cell="' + esc(base) + '"><b>' + esc(base) + '</b>' + (num ? '<small>size ' + esc(num) + '</small>' : '') +
+          '<small>' + inches(sz[1]) + ' wide' + (sz[2] ? '<br>' + inches(sz[2]) + ' long' : '') + '</small>' +
+          (up[base] ? '<small class="up">+' + money(up[base]).replace(".00", "") + ' each</small>' : '') +
+          '<span class="tag" hidden>Closest to your shirt</span>' +
+          '<input type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-size="' + esc(base) + '" aria-label="How many ' + esc(base) + '"' + (old[base] ? ' value="' + old[base] + '"' : '') + '></label>';
+      }).join("");
+      sizeFor = g.id;
+    }
+    var counts = sizeCounts(), sum = counts.reduce(function(t, c){ return t + c[1]; }, 0), q = $("#e-qty");
+    if (sum > 0) q.value = sum;
+    q.readOnly = sum > 0; $("#e-qty-hint").hidden = !(sum > 0);
+    $("#q-sizes").value = counts.map(function(c){ return c[1] + " " + c[0]; }).join(", ");
+    $$("#e-sizegrid .size-cell").forEach(function(c){
+      var on = fitHitLabel === c.getAttribute("data-cell");
+      c.classList.toggle("has", parseInt($("input", c).value, 10) > 0); c.classList.toggle("match", on); $(".tag", c).hidden = !on;
+    });
+    $("#e-sizegrid-note").textContent = "Width and length are each size laid flat. " + (sum > 0 ? "Total: " + sum + " pieces." : "Not sure of sizes yet? Leave these blank and just enter a total above.");
+  }
 
   /* ---------- Fit checker: compare a shirt you own to the selected garment ---------- */
   var SZ = window.ARTCRAFT_SIZES || null;
@@ -1739,7 +1785,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   function fitDiff(d, more, less){ return Math.abs(d) < 0.2 ? "the same" : inches(Math.abs(d)) + " " + (d > 0 ? more : less); }
   function renderFit(){
     var g = currentGarment(), d = SZ && SZ.styles[g.id], box = $("#fit-check");
-    box.hidden = !d; if (!d) return;
+    box.hidden = !d; if (!d) { fitHitLabel = null; return; }
     var w = parseFloat($("#fit-w").value), l = parseFloat($("#fit-l").value), hit = -1, res = $("#fit-result");
     if (w >= 10 && w <= 40) {
       var best = Infinity;
@@ -1756,6 +1802,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       res.innerHTML = "<strong>Closest size: " + esc(s[0]) + "</strong><p>" + esc(msg) + "</p>";
     }
     res.hidden = hit < 0;
+    fitHitLabel = hit < 0 ? null : sizeBase(d.sizes[hit][0]);
     $("#fit-table").innerHTML = '<table class="fit-table"><thead><tr><th scope="col">Size</th><th scope="col">Width</th><th scope="col">Length</th></tr></thead><tbody>' +
       d.sizes.map(function(s, i){ return '<tr' + (i === hit ? ' class="hit"' : '') + '><th scope="row">' + esc(s[0]) + '</th><td>' + inches(s[1]) + '</td><td>' + (s[2] ? inches(s[2]) : "Ask us") + '</td></tr>'; }).join("") + '</tbody></table>';
     $("#fit-fine").textContent = (d.fit ? d.fit + " " : "") + SZ.note;
@@ -1767,7 +1814,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     $("#err-" + id).textContent = msg || "";
     if (field) { if (msg) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid"); }
   }
-  function chosenFiles(){ var out = []; ["#q-art", "#q-art2"].forEach(function(id){ var f = $(id).files; if (f && f[0]) out.push(f[0]); }); return out; }
+  function chosenFiles(){ var out = []; ["#q-art", "#q-art2", "#q-art3"].forEach(function(id){ var f = $(id).files; if (f && f[0]) out.push(f[0]); }); return out; }
   function validate(){
     var first = null;
     function check(id, field, ok, msg){ setErr(id, ok ? "" : msg, field); if (!ok && !first) first = field; }
@@ -1789,6 +1836,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     fd.set("form-name", "quote"); fd.delete("colorpick");
     if (!ART.front) fd.delete("placement"); else fd.set("placement", $("#e-place").selectedOptions[0].text);
     if (!fd.get("artcolors")) fd.delete("artcolors");
+    if (!fd.get("sizes")) fd.delete("sizes");
     fd.set("garment", garmentLabel(g));
     fd.set("estimate", estimateText(r));
     fd.set("date", fmtDate($("#q-date").value));
@@ -1800,7 +1848,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       if (r.method !== "embroidery") ["stitch", "logos", "names"].forEach(function(n){ fd.delete(n); });
       else fd.set("stitch", $("#e-stitch").selectedOptions[0].text);
     }
-    ["art", "art2"].forEach(function(n){ var f = fd.get(n); if (!f || !f.size) fd.delete(n); });
+    ["art", "art2", "art3"].forEach(function(n){ var f = fd.get(n); if (!f || !f.size) fd.delete(n); });
     fetch("/", { method: "POST", body: fd })
       .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); showDone(r); })
       .catch(function(){ sendErr.textContent = "Your request didn't go through. Check your connection and try again, or call (602) 955-7301."; })
@@ -1825,7 +1873,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     window.scrollTo(0, 0); $("#q-done").focus({ preventScroll: true });
   }
   function resetQuote(){
-    form.reset(); ART.front = ART.back = null; mockSide = "front"; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
+    form.reset(); ART.front = ART.back = ART.sleeve = null; mockSide = "front"; $("#e-sizegrid").innerHTML = ""; sizeFor = null; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
     $$(".err", form).forEach(function(p){ p.textContent = ""; });
     $$("[aria-invalid]", form).forEach(function(f){ f.removeAttribute("aria-invalid"); });
     $("#q-grid").hidden = false; $("#q-done").hidden = true;
@@ -1836,6 +1884,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   function listFiles(){ $("#art-list").innerHTML = chosenFiles().map(function(f){ return "<li>" + esc(f.name) + " (" + (f.size / 1048576).toFixed(1) + " MB)</li>"; }).join(""); setErr("art", ""); }
   $("#q-art").addEventListener("change", listFiles);
   $("#q-art2").addEventListener("change", listFiles);
+  $("#q-art3").addEventListener("change", listFiles);
   form.addEventListener("input", function(e){ if (e.target.id && $("#err-" + e.target.id.replace(/^[qe]-/, ""))) setErr(e.target.id.replace(/^[qe]-/, ""), "", e.target); });
 
   /* Prefill from CTAs anywhere on the site */
