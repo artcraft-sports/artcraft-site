@@ -1567,7 +1567,9 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     ["Purple",75,42,123],["Pink",240,120,170],["Brown",100,65,40],["Tan",205,180,140]];
   function dist(a, b){ var r = a[0] - b[0], g = a[1] - b[1], bl = a[2] - b[2]; return Math.sqrt(r * r + g * g + bl * bl); }
   function hexRgb(h){ var n = parseInt(h.replace("#", ""), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-  function inkName(c){ var best = INK[0], bd = 1e9; INK.forEach(function(k){ var d = dist(c, [k[1], k[2], k[3]]); if (d < bd) { bd = d; best = k; } }); return best[0]; }
+  function inkName(c){
+    if (Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]) < 32) { var l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; return l < 100 ? "Black" : l > 215 ? "White" : l > 165 ? "Light grey" : "Grey"; }
+    var best = INK[0], bd = 1e9; INK.forEach(function(k){ var d = dist(c, [k[1], k[2], k[3]]); if (d < bd) { bd = d; best = k; } }); return best[0]; }
   function analyzeArt(a){
     var w = a.w, h = a.h, src = a.src.data, out = new Uint8ClampedArray(src), i, x, y;
     /* background: uniform opaque corners */
@@ -1604,9 +1606,30 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       var hit = null; for (var j = 0; j < cl.length; j++) if (dist(cl[j].c, b.c) < 58) { hit = cl[j]; break; }
       if (hit) hit.n += b.n; else cl.push({ n: b.n, c: b.c });
     });
-    var keep = cl.filter(function(c){ return total && c.n / total >= 0.015; }), covered = keep.reduce(function(t, c){ return t + c.n; }, 0) / (total || 1);
+    var keep = cl.filter(function(c){ return total && c.n / total >= 0.015; });
+    /* soft edges and shading: a smaller cluster that sits on the line between two bigger ones is a blend of them, not its own ink */
+    function onLine(c, p, q){
+      var d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], len = d[0] * d[0] + d[1] * d[1] + d[2] * d[2]; if (len < 60 * 60) return false;
+      var t = ((c[0] - p[0]) * d[0] + (c[1] - p[1]) * d[1] + (c[2] - p[2]) * d[2]) / len; if (t < 0.08 || t > 0.92) return false;
+      return dist(c, [p[0] + t * d[0], p[1] + t * d[1], p[2] + t * d[2]]) < 34;
+    }
+    function chroma(c){ return Math.max(c[0], c[1], c[2]) - Math.min(c[0], c[1], c[2]); }
+    function lum(c){ return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]; }
+    var preCount = keep.length, allGrey = keep.every(function(c){ return chroma(c.c) < 32; });
+    var ends = keep.slice();
+    if (a.hasBg && a.removeBg) ends.push({ n: Infinity, c: cs[0].slice(0, 3) });
+    var greys = ends.filter(function(c){ return chroma(c.c) < 32; }).map(function(c){ return lum(c.c); });
+    var gLo = Math.min.apply(null, greys), gHi = Math.max.apply(null, greys), blended = 0;
+    keep = keep.filter(function(c){
+      /* greys between the darkest and lightest neutral are shading or soft edges of those two, not extra inks */
+      var isBlend = chroma(c.c) < 32 && greys.length > 1 && gHi - gLo > 90 && lum(c.c) > gLo + 12 && lum(c.c) < gHi - 12;
+      /* a small colored cluster on the line between two bigger ones is an edge blend */
+      if (!isBlend && c.n / total < 0.1) isBlend = ends.some(function(p){ return p !== c && p.n > c.n && ends.some(function(q){ return q !== c && q !== p && q.n > c.n && onLine(c.c, p.c, q.c); }); });
+      if (isBlend) blended += c.n; return !isBlend;
+    });
+    var covered = (keep.reduce(function(t, c){ return t + c.n; }, 0) + blended) / (total || 1);
     a.empty = !total;
-    a.photo = keep.length > 6 || (total > 0 && covered < 0.8);
+    a.photo = (!allGrey && preCount > 6) || (total > 0 && covered < 0.8);
     a.colors = keep.slice(0, 8).map(function(c){ var rgb = c.c.map(Math.round); return { rgb: rgb, css: "rgb(" + rgb.join(",") + ")", name: inkName(rgb) }; });
     /* one entry per ink name */
     var names = {}; a.colors = a.colors.filter(function(c){ if (names[c.name]) return false; names[c.name] = 1; return true; });
