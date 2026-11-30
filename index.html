@@ -395,7 +395,9 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .mock-tabs button{font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.06em;padding:8px 16px;border:0;background:var(--white);color:var(--navy);cursor:pointer}
 .mock-tabs button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
 .mock-note{color:var(--muted);font-size:13.5px;margin-top:8px}
-.art-tools{margin-top:16px}
+.art-tools{margin-top:14px}
+.art-src{font-size:14px;line-height:1.35}
+.art-src.from{color:var(--navy);font-weight:600}
 .art-tools .inline-check{margin:0 0 12px}
 .art-found{margin:0 0 12px;font-size:15.5px}
 .art-found b{display:block;margin-bottom:6px}
@@ -1097,6 +1099,23 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
               <label class="choice"><input type="radio" name="shade" value="light" id="e-light" checked><span><strong>White or light shirts</strong></span></label>
               <label class="choice"><input type="radio" name="shade" value="dark" id="e-dark"><span><strong>Dark or bright shirts</strong></span></label>
             </div>
+          </div>
+          <div class="field" style="margin-bottom:8px"><span style="font-weight:600">Your artwork <span class="hint">(optional, shows on the shirt preview)</span></span></div>
+          <div class="drop">
+            <div class="file-row"><input type="file" id="q-art" name="art" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art">Attach your front artwork or logo</label></div>
+            <div class="file-row"><input type="file" id="q-art2" name="art2" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art2">Add back artwork</label></div>
+            <p>Optional. PNG, JPG, PDF, AI, EPS or SVG, up to 8 MB total. PNG, JPG and SVG show on the shirt preview.</p>
+            <ul class="art-list" id="art-list"></ul>
+            <p class="err" id="err-art" role="alert"></p>
+          </div>
+          <div class="art-tools" id="art-tools" hidden>
+            <div id="art-found"></div>
+            <label class="inline-check" id="e-nobg-row"><input type="checkbox" id="e-nobg" checked> Remove the plain background from my art</label>
+            <div class="field" id="e-place-row" style="max-width:260px;margin-bottom:0"><label for="e-place">Front placement</label><select id="e-place" name="placement"><option value="full">Full front</option><option value="chest">Left chest</option></select></div>
+            <input type="hidden" name="artcolors" id="q-artcolors">
+          </div>
+          <div id="e-deco2">
+            <span style="font-weight:600;display:block;margin:22px 0 8px">How should we decorate it?</span>
             <div class="pref" role="radiogroup" aria-label="Decoration">
               <label class="choice"><input type="radio" name="method" value="screen" id="e-m-screen" checked><span><strong>Screen print</strong></span></label>
               <label class="choice"><input type="radio" name="method" value="embroidery" id="e-m-embroidery"><span><strong>Embroidery</strong></span></label>
@@ -1105,7 +1124,8 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
               <label class="choice"><input type="radio" name="method" value="unsure" id="e-m-unsure"><span><strong>Not sure</strong></span></label>
             </div>
             <div class="est-panel" id="e-screen">
-              <div class="three"><div class="field"><label for="e-front">Front</label><select id="e-front" name="front"><option value="0">None</option><option value="1" selected>1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div><div class="field"><label for="e-back">Back</label><select id="e-back" name="back"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div><div class="field"><label for="e-sleeve">Sleeve</label><select id="e-sleeve" name="sleeve"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div></div>
+              <p class="est-note" id="e-screen-lead" style="margin:0 0 10px"></p>
+              <div class="three"><div class="field"><label for="e-front">Front</label><select id="e-front" name="front"><option value="0">None</option><option value="1" selected>1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-front" hidden></p></div><div class="field"><label for="e-back">Back</label><select id="e-back" name="back"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select><p class="hint art-src" id="src-back" hidden></p></div><div class="field"><label for="e-sleeve">Sleeve</label><select id="e-sleeve" name="sleeve"><option value="0" selected>None</option><option value="1">1 color</option><option value="2">2 colors</option><option value="3">3 colors</option><option value="4">4 colors</option><option value="5">5 colors</option><option value="6">6 colors</option></select></div></div>
               <label class="inline-check" style="margin:4px 0 0"><input type="checkbox" id="e-special" name="special" value="Yes"> Metallic, puff or other special ink</label>
             </div>
             <div class="est-panel" id="e-emb" hidden>
@@ -1137,19 +1157,6 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           </div>
           <div class="field" style="max-width:340px"><label for="q-date">Need it by <span class="hint">(optional)</span></label><input type="date" id="q-date" name="date"></div>
           <p class="rush" id="rush-note" hidden>That's a tight window. We'll confirm whether rush production fits.</p>
-          <div class="drop">
-            <div class="file-row"><input type="file" id="q-art" name="art" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art">Attach your front artwork or logo</label></div>
-            <div class="file-row"><input type="file" id="q-art2" name="art2" accept="image/*,.pdf,.ai,.eps,.svg"><label for="q-art2">Add back artwork</label></div>
-            <p>Optional. PNG, JPG, PDF, AI, EPS or SVG, up to 8 MB total. PNG, JPG and SVG show on the shirt preview.</p>
-            <ul class="art-list" id="art-list"></ul>
-            <p class="err" id="err-art" role="alert"></p>
-          </div>
-          <div class="art-tools" id="art-tools" hidden>
-            <div id="art-found"></div>
-            <label class="inline-check" id="e-nobg-row"><input type="checkbox" id="e-nobg" checked> Remove the plain background from my art</label>
-            <div class="field" id="e-place-row" style="max-width:260px;margin-bottom:0"><label for="e-place">Front placement</label><select id="e-place" name="placement"><option value="full">Full front</option><option value="chest">Left chest</option></select></div>
-            <input type="hidden" name="artcolors" id="q-artcolors">
-          </div>
         </fieldset>
       </form>
     </div>
@@ -1515,7 +1522,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     renderFit(); renderColors(); renderArtTools(); renderMock();
     var r = computeEstimate(), m = r.method; lastEst = r;
     $("#e-garment-detail").textContent = r.garment.style ? r.garment.style + " · " + r.garment.name : "";
-    $("#e-deco").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
+    $("#e-deco").hidden = r.custom; $("#e-deco2").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
     $("#e-screen").hidden = m !== "screen"; $("#e-emb").hidden = m !== "embroidery";
     $("#e-digital").hidden = m !== "digital"; $("#e-applique").hidden = m !== "applique"; $("#e-unsure").hidden = m !== "unsure";
     var head = '<h3>Your estimate</h3><p class="for">' + r.qty.toLocaleString() + ' × ' + esc(garmentLabel(r.garment)) + '</p>';
@@ -1657,30 +1664,35 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   }
   function shirtRgb(){ var c = pickedColor(); return c ? hexRgb(c[1]) : null; }
   function renderArtTools(){
-    var any = ART.front || ART.back; $("#art-tools").hidden = !any; if (!any) { $("#q-artcolors").value = ""; return; }
+    var any = ART.front || ART.back; $("#art-tools").hidden = !any;
     var shirt = shirtRgb(), html = "", summary = [];
     ["front", "back"].forEach(function(side){
-      var a = ART[side]; if (!a) return;
-      var label = side === "front" ? "Front art" : "Back art";
-      if (a.nopreview) { html += '<div class="art-found"><b>' + label + '</b><p>No preview for this file type. We\'ll count the colors and send a proof.</p></div>'; return; }
+      var a = ART[side], tag = $("#src-" + side), label = side === "front" ? "Front art" : "Back art", spot = side === "front" ? "Front" : "Back";
+      tag.hidden = true; tag.className = "hint art-src";
+      if (!a) return;
+      if (a.nopreview) { html += '<div class="art-found"><b>' + label + ' attached</b><p>No preview for this file type. We\'ll confirm the ink colors on your proof.</p></div>'; return; }
       if (a.empty) { html += '<div class="art-found"><b>' + label + '</b><p>We couldn\'t read any artwork in this file.</p></div>'; return; }
       if (a.photo) {
-        html += '<div class="art-found"><b>' + label + ': looks full-color</b><p>Photos and gradients print best with DTG or DTF. Pick DTG / DTF above for this one.</p></div>';
+        html += '<div class="art-found"><b>' + label + ': looks full-color</b><p>Photos and gradients print best with DTG or DTF. Pick DTG / DTF below for this one.</p></div>';
+        tag.hidden = false; tag.textContent = "Your art looks full-color. DTG / DTF suits it better.";
         summary.push(label + ": full-color (auto-detected)"); return;
       }
       var clash = shirt && a.colors.length > 1 ? a.colors.filter(function(c){ return dist(c.rgb, shirt) < 55; })[0] : null;
-      var inks = a.colors.filter(function(c){ return c !== clash; }), n = inks.length, sel = $(side === "front" ? "#e-front" : "#e-back");
-      if (a.applied !== n) { sel.value = String(Math.min(6, n)); a.applied = n; }
-      html += '<div class="art-found"><b>' + label + ': we count ' + n + ' ink color' + (n > 1 ? 's' : '') + '</b><div class="dots">' +
+      var inks = a.colors.filter(function(c){ return c !== clash; }), n = inks.length, sel = $(side === "front" ? "#e-front" : "#e-back"), want = String(Math.min(6, n));
+      if (a.applied !== n) { sel.value = want; a.applied = n; }
+      html += '<div class="art-found"><b>' + label + ': ' + n + ' ink color' + (n > 1 ? 's' : '') + ' found</b><div class="dots">' +
         inks.map(function(c){ return '<span><i style="background:' + c.css + '"></i>' + esc(c.name) + '</span>'; }).join("") + '</div>' +
-        (clash ? '<p>The ' + esc(clash.name.toLowerCase()) + ' in your art matches the shirt color, so the shirt shows through there and it isn\'t counted as an ink.</p>' : '') +
-        '<p>We set ' + (side === "front" ? "Front" : "Back") + ' to ' + Math.min(6, n) + ' color' + (n > 1 ? 's' : '') + ' for a screen print price. Change it if that looks off.</p></div>';
+        (clash ? '<p>The ' + esc(clash.name.toLowerCase()) + ' in your art matches the shirt color, so the shirt shows through there and it isn\'t counted as an ink.</p>' : '') + '</div>';
+      tag.hidden = false;
+      if (sel.value === want) { tag.className = "hint art-src from"; tag.textContent = "From your art"; }
+      else tag.textContent = "You changed this. Your art looks like " + n + ".";
       summary.push(label + ": " + inks.map(function(c){ return c.name; }).join(", ") + (clash ? " (" + clash.name.toLowerCase() + " left as shirt color)" : "") + " (auto-detected)");
     });
     $("#art-found").innerHTML = html;
     $("#e-nobg-row").hidden = !["front", "back"].some(function(sd){ return ART[sd] && ART[sd].hasBg; });
     $("#e-place-row").hidden = !ART.front;
     $("#q-artcolors").value = summary.join(". ");
+    $("#e-screen-lead").textContent = any ? "Ink colors for each spot. Counts from your art are filled in; change any that look off." : "No artwork yet? Pick how many ink colors each spot will have.";
   }
   var MOCK = {
     tee: "M62 24 Q100 48 138 24 L186 46 L196 94 L160 102 L160 190 L40 190 L40 102 L4 94 L14 46 Z",
