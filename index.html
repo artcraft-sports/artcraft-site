@@ -1137,6 +1137,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
             <label class="inline-check" id="e-nobg-row"><input type="checkbox" id="e-nobg" checked> Remove the plain background from my art</label>
             <div class="field" id="e-place-row" style="max-width:260px;margin-bottom:0"><label for="e-place">Front placement</label><select id="e-place" name="placement"><option value="full">Full front</option><option value="chest">Left chest</option></select></div>
             <input type="hidden" name="artcolors" id="q-artcolors">
+            <input type="file" name="mock" hidden tabindex="-1" aria-hidden="true"><input type="file" name="mock2" hidden tabindex="-1" aria-hidden="true">
           </div>
           <div id="e-deco2">
             <span style="font-weight:600;display:block;margin:22px 0 8px">How should we decorate it?</span>
@@ -1723,10 +1724,18 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   function renderMock(){
     var g = currentGarment(), box = $("#mock");
     var show = !/^(cap|jacket|other)$/.test(g.category); box.hidden = !show; if (!show) return;
+    if (mockSide === "back" && !ART.back) mockSide = "front";
+    $("#mock-svg").innerHTML = mockMarkup(mockSide);
+    $("#mock-tabs").hidden = !(ART.front && ART.back);
+    $$("#mock-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === mockSide)); });
+    $("#mock-note").textContent = (ART.front || ART.back || ART.sleeve) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below to see it on the shirt.";
+  }
+  /* The shirt drawing for one side, as SVG markup */
+  function mockMarkup(side){
+    var g = currentGarment();
     var hood = /^pc78/.test(g.id), polo = g.category === "polo" || g.id === "y500", ls = hood || g.category === "longsleeve" || g.id === "pc54yls";
     var picked = pickedColor(), fill = picked ? picked[1] : ($("#e-dark").checked ? "#2B3550" : "#F4F5F7");
-    if (mockSide === "back" && !ART.back) mockSide = "front";
-    var back = mockSide === "back", a = ART[mockSide], line = 'stroke="rgba(14,26,51,.4)" stroke-width="2" stroke-linejoin="round"';
+    var back = side === "back", a = ART[side], line = 'stroke="rgba(14,26,51,.4)" stroke-width="2" stroke-linejoin="round"';
     var svg = '<path d="' + MOCK[(ls ? "ls" : "tee") + (back ? "Back" : "")] + '" fill="' + esc(fill) + '" ' + line + '></path>';
     if (hood) svg += back ? '<path d="M60 26 Q100 -12 140 26 Q100 46 60 26 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M60 26 Q100 -12 140 26 Q100 46 60 26 Z" fill="rgba(0,0,0,.1)"></path>'
       : '<path d="M62 24 Q100 -8 138 24 Q100 50 62 24 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 Q100 -8 138 24 Q100 50 62 24 Z" fill="rgba(0,0,0,.14)"></path><path d="M68 142 H132 L140 176 H60 Z" fill="rgba(0,0,0,.07)" ' + line + '></path>';
@@ -1738,10 +1747,22 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     else if (a && a.nopreview) svg += '<text x="100" y="110" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" font-size="13" fill="#8A93A6">ART ATTACHED</text>';
     var sl = ART.sleeve;
     if (!back && sl && sl.url) svg += '<image href="' + sl.url + '" x="' + (ls ? 15 : 13) + '" y="' + (ls ? 56 : 60) + '" width="22" height="22" preserveAspectRatio="xMidYMid meet"></image>';
-    $("#mock-svg").innerHTML = svg;
-    $("#mock-tabs").hidden = !(ART.front && ART.back);
-    $$("#mock-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === mockSide)); });
-    $("#mock-note").textContent = (ART.front || ART.back || ART.sleeve) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below to see it on the shirt.";
+    return svg;
+  }
+  /* A PNG of the shirt drawing, for the shop's email. Resolves with null if the browser can't make one. */
+  function mockPng(side){
+    return new Promise(function(done){
+      var t = setTimeout(function(){ done(null); }, 4000), end = function(b){ clearTimeout(t); done(b); };
+      try {
+        var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 220 220" width="660" height="660"><rect x="-10" y="-16" width="220" height="220" fill="#E9EDF3"></rect>' + mockMarkup(side) + '</svg>';
+        var img = new Image();
+        img.onload = function(){
+          try { var cv = document.createElement("canvas"); cv.width = cv.height = 660; cv.getContext("2d").drawImage(img, 0, 0, 660, 660); cv.toBlob(function(b){ end(b); }, "image/png"); } catch (e) { end(null); }
+        };
+        img.onerror = function(){ end(null); };
+        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+      } catch (e) { end(null); }
+    });
   }
   $("#mock-tabs").addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; mockSide = b.getAttribute("data-side"); renderMock(); });
   $("#q-art").addEventListener("change", function(){ loadArt("front", this.files[0], function(){ artChanged("front"); }); });
@@ -1888,8 +1909,13 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       if (r.method !== "embroidery") ["stitch", "logos", "names"].forEach(function(n){ fd.delete(n); });
       else fd.set("stitch", $("#e-stitch").selectedOptions[0].text);
     }
-    ["art", "art2", "art3"].forEach(function(n){ var f = fd.get(n); if (!f || !f.size) fd.delete(n); });
-    fetch("/", { method: "POST", body: fd })
+    ["art", "art2", "art3", "mock", "mock2"].forEach(function(n){ var f = fd.get(n); if (!f || !f.size) fd.delete(n); });
+    var shown = !r.custom && g.category !== "own" && !$("#mock").hidden;
+    Promise.all([shown ? mockPng("front") : null, shown && ART.back ? mockPng("back") : null]).then(function(p){
+      if (p[0]) fd.set("mock", p[0], "shirt-front.png");
+      if (p[1]) fd.set("mock2", p[1], "shirt-back.png");
+      return fetch("/", { method: "POST", body: fd });
+    })
       .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); showDone(r); })
       .catch(function(){ sendErr.textContent = "Your request didn't go through. Check your connection and try again, or call (602) 955-7301."; })
       .then(function(){ btn.disabled = false; btn.textContent = "Send my request"; });

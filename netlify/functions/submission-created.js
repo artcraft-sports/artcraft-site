@@ -87,6 +87,15 @@ function buildEmail(data) {
         `<tr>${td("<b>Total pieces</b>", false, `background:${PAPER};border-bottom:0`)}${td("", false, `background:${PAPER};border-bottom:0`)}${td("", false, `background:${PAPER};border-bottom:0`)}${td(`<b>${esc(d.qty)}</b>`, true, `background:${PAPER};border-bottom:0`)}${td("", false, `background:${PAPER};border-bottom:0`)}</tr>`);
     }
 
+    /* the shirt drawing the customer saw */
+    const mocks = [["Front", fileUrl(data.mock)], ["Back", fileUrl(data.mock2)]].filter((m) => m[1]);
+    if (mocks.length) {
+      rows += h2("What the customer saw");
+      rows += `<tr><td style="padding:0 24px"><table role="presentation" cellpadding="0" cellspacing="0"><tr>${mocks.map((m) =>
+        `<td valign="top" style="padding:0 12px 0 0"><a href="${esc(m[1])}"><img src="${esc(m[1])}" alt="${m[0]} of the shirt" width="260" height="260" style="display:block;width:260px;max-width:100%;height:auto;border:1px solid ${LINE}"></a><div style="${FONT}font-size:11px;letter-spacing:1px;text-transform:uppercase;color:${MUTED};padding-top:5px">${m[0]}</div></td>`).join("")}</tr></table></td></tr>`;
+      rows += note("Rough preview from the website, not a proof. Colors and placement are approximate.");
+    }
+
     /* decoration */
     rows += h2("Decoration");
     const art = { Front: fileUrl(data.art), Back: fileUrl(data.art2), Sleeve: fileUrl(data.art3) };
