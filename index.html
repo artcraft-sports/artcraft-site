@@ -4,6 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Artcraft Sports Apparel | Phoenix team apparel since 1953</title>
+<meta name="description" content="Custom team uniforms, spirit wear and branded apparel in Phoenix since 1953. Screen printing, embroidery, appliqué, DTG and DTF, all in-house. Veteran owned. Get a price in a minute.">
+<link rel="canonical" href="https://artcraftsports.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Artcraft Sports Apparel">
+<meta property="og:title" content="Artcraft Sports Apparel | Phoenix team apparel since 1953">
+<meta property="og:description" content="Custom team uniforms, spirit wear and branded apparel. Screen printing, embroidery, appliqué, DTG and DTF, all done in our Phoenix shop.">
+<meta property="og:url" content="https://artcraftsports.com/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Artcraft Sports Apparel","url":"https://artcraftsports.com/","telephone":"+1-602-955-7301","foundingDate":"1953","description":"Custom team uniforms, spirit wear and branded apparel. Screen printing, embroidery, appliqué, DTG and DTF, all in-house.","address":{"@type":"PostalAddress","streetAddress":"2525 E Thomas Rd","addressLocality":"Phoenix","addressRegion":"AZ","postalCode":"85016","addressCountry":"US"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"11:00","closes":"17:30"}],"areaServed":"Arizona"}
+</script>
+<script>
+/* Google Analytics (GA4). Stays off until a measurement ID (G-XXXXXXXXXX) is filled in. */
+var GA_ID = "";
+window.dataLayer = window.dataLayer || [];
+function gtag(){ dataLayer.push(arguments); }
+if (GA_ID) {
+  var gs = document.createElement("script"); gs.async = true; gs.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID; document.head.appendChild(gs);
+  gtag("js", new Date()); gtag("config", GA_ID);
+  /* pages here are #sections, so report each one as a page view */
+  window.addEventListener("hashchange", function(){ gtag("event", "page_view", { page_location: location.href, page_title: document.title }); });
+}
+</script>
 <link rel="icon" href="/images/favicon.ico" sizes="48x48">
 <link rel="icon" href="/images/favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="/images/favicon-192.png" type="image/png" sizes="192x192">
@@ -1919,7 +1941,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       if (p[1]) fd.set("mock2", p[1], "shirt-back.png");
       return fetch("/", { method: "POST", body: fd });
     })
-      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); showDone(r); })
+      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); showDone(r); try { gtag("event", "generate_lead", { currency: "USD", value: r.total || 0, pieces: r.qty, garment: g.label || g.name }); } catch (e) {} })
       .catch(function(){ sendErr.textContent = "Your request didn't go through. Check your connection and try again, or call (602) 955-7301."; })
       .then(function(){ btn.disabled = false; btn.textContent = "Send my request"; });
   });
