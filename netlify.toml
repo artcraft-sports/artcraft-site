@@ -7,3 +7,8 @@
 # It does nothing until ARTCRAFT_MAIL_KEY and QUOTE_EMAIL_TO are set in Netlify.
 [functions]
   directory = "netlify/functions"
+
+# netlify/functions/weekly-report.js emails last week's quote requests.
+# Mondays at 14:00 UTC, which is 7:00 am in Phoenix all year (Arizona has no daylight saving).
+[functions."weekly-report"]
+  schedule = "0 14 * * 1"
