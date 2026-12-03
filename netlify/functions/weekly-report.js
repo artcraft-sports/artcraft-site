@@ -7,6 +7,9 @@
  *   ARTCRAFT_MAIL_KEY       the Resend key the quote email already uses
  *   REPORT_EMAIL_TO         who gets the report, comma-separated (falls back to QUOTE_EMAIL_TO)
  * Optional:
+ *   REPORT_IGNORE           the shop's own test addresses or names, comma-separated. A request whose email, organisation
+ *                           or name contains one of these is left out and counted as a test. The report's own recipients
+ *                           and anything with the word "test" in the name are always treated this way.
  *   REPORT_DASHBOARD_URL    link to the traffic dashboard, shown as a button
  *   QUOTE_EMAIL_FROM        sender, shared with the quote email
  */
@@ -37,8 +40,9 @@ function orderOf(summary) {
   }
 }
 
-/* One row per real quote request. Test submissions (the word "test" in the organisation or name) are left out. */
-function toQuotes(submissions) {
+/* One row per quote request. Tests (the shop's own addresses, or the word "test" in the name) are marked so they can be left out. */
+function toQuotes(submissions, ignore) {
+  const skip = (ignore || []).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
   return submissions
     .map((s) => {
       const data = s.data || {}, d = orderOf(data.summary);
@@ -50,10 +54,11 @@ function toQuotes(submissions) {
         pieces: d ? Number(d.qty) || 0 : Number(data.qty) || 0,
         total: d && d.total ? Number(d.total) : 0,
         need: d && d.need ? d.need : "",
-        test: /\btest\b/i.test((data.org || "") + " " + (data.name || "")),
+        test: /\btest\b/i.test((data.org || "") + " " + (data.name || "")) ||
+          skip.some((x) => [data.email, data.org, data.name].some((v) => String(v || "").toLowerCase().includes(x))),
       };
     })
-    .filter((q) => !isNaN(q.at) && !q.test)
+    .filter((q) => !isNaN(q.at))
     .sort((a, b) => b.at - a.at);
 }
 
@@ -67,10 +72,11 @@ function stats(list) {
   };
 }
 
-function buildReport(submissions, now, dashboardUrl) {
-  const quotes = toQuotes(submissions);
+function buildReport(submissions, now, dashboardUrl, ignore) {
+  const all = toQuotes(submissions, ignore), quotes = all.filter((q) => !q.test);
   const week = quotes.filter((q) => q.at > now - 7 * DAY && q.at <= now);
   const prior = quotes.filter((q) => q.at > now - 14 * DAY && q.at <= now - 7 * DAY);
+  const tests = all.filter((q) => q.test && q.at > now - 7 * DAY && q.at <= now).length;
   const w = stats(week), p = stats(prior);
   const range = `${day(now - 7 * DAY)} to ${day(now - DAY)}`;
 
@@ -113,7 +119,7 @@ function buildReport(submissions, now, dashboardUrl) {
   }
 
   if (dashboardUrl) rows += `<tr><td style="padding:22px 24px 0"><a href="${esc(dashboardUrl)}" style="${FONT}display:inline-block;font-size:13px;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;text-decoration:none;padding:10px 16px;border-radius:4px;background:${RED};color:#ffffff">Open the traffic dashboard</a></td></tr>`;
-  rows += `<tr><td style="padding:24px;${FONT}font-size:12px;line-height:1.5;color:${MUTED}">Sent every Monday morning from the Artcraft website. Counts requests made through the quote form; calls and walk-ins are not included. Test submissions are left out.</td></tr>`;
+  rows += `<tr><td style="padding:24px;${FONT}font-size:12px;line-height:1.5;color:${MUTED}">Sent every Monday morning from the Artcraft website. Counts requests made through the quote form; calls and walk-ins are not included.${tests ? ` <b style="color:${INK}">${tests} test request${tests === 1 ? "" : "s"} from the shop's own addresses ${tests === 1 ? "was" : "were"} left out.</b>` : ""}</td></tr>`;
 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head><body style="margin:0;padding:0;background:${PAPER}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER}"><tr><td align="center" style="padding:20px 10px">
@@ -122,7 +128,7 @@ function buildReport(submissions, now, dashboardUrl) {
 
   const text = [`Artcraft weekly report, ${range}`, `${w.count} quote requests, ${money(w.value)} estimated, ${w.pieces} pieces (week before: ${p.count}, ${money(p.value)})`, ""]
     .concat(week.map((q) => `${day(q.at, { weekday: "short" })}  ${q.org}  ${q.item}  ${q.total ? money(q.total) : "shop to price"}`)).join("\n");
-  return { subject: `Artcraft weekly: ${w.count} quote request${w.count === 1 ? "" : "s"}, ${money(w.value)} estimated (${range})`, html, text, week: w, prior: p };
+  return { subject: `Artcraft weekly: ${w.count} quote request${w.count === 1 ? "" : "s"}, ${money(w.value)} estimated (${range})`, html, text, week: w, prior: p, tests };
 }
 
 exports.buildReport = buildReport;
@@ -151,14 +157,15 @@ exports.handler = async () => {
       subs = subs.concat(batch);
       if (batch.length < 100 || batch.some((s) => Date.parse(s.created_at) < now - 14 * DAY)) break;
     }
-    const mail = buildReport(subs, now, process.env.REPORT_DASHBOARD_URL || "");
+    const ignore = [process.env.REPORT_IGNORE, process.env.REPORT_EMAIL_TO, process.env.QUOTE_EMAIL_TO].join(",").split(",");
+    const mail = buildReport(subs, now, process.env.REPORT_DASHBOARD_URL || "", ignore);
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({ from: process.env.QUOTE_EMAIL_FROM || "Artcraft Quotes <onboarding@resend.dev>", to, subject: mail.subject, html: mail.html, text: mail.text }),
     });
     if (!res.ok) throw new Error("Resend " + res.status + ": " + (await res.text()));
-    console.log("Weekly report sent:", mail.subject);
+    console.log("Weekly report sent:", mail.subject, "| tests left out:", mail.tests);
     return { statusCode: 200, body: "Sent" };
   } catch (e) {
     console.error("Weekly report failed:", e.message);
