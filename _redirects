@@ -1,27 +1,27 @@
 # Old site addresses (Wix and earlier) sent to the closest page on the new site.
-# Files that exist (order.html, images, the .js data files) are served as usual.
+# Files that exist (order.html, the service pages, images, the .js data files) are served as usual.
+# /embroidery was an old address too; it is now a real page.
 
 /about                    /                301
 /about-1                  /                301
 /customers                /                301
 /contact                  /                301
 /services                 /#decorate       301
-/printing                 /#decorate       301
-/embroidery               /#decorate       301
-/branding                 /#business       301
-/brand-guides             /#business       301
-/corporate-branding       /#business       301
-/corporate_apparel/*      /#business       301
-/corpapp.htm              /#business       301
-/eci-promotions           /#business       301
-/sports-uniforms          /#teams          301
-/sportsuniforms.html      /#teams          301
-/SPORTS_UNIFORMS.html     /#teams          301
-/jersey-&-lettermans-1    /#teams          301
-/letter-jackets           /#schools        301
-/letterjackets.html       /#schools        301
-/schools.htm              /#schools        301
-/schools/*                /#schools        301
+/printing                 /screen-printing       301
+/branding                 /corporate-apparel       301
+/brand-guides             /corporate-apparel       301
+/corporate-branding       /corporate-apparel       301
+/corporate_apparel/*      /corporate-apparel       301
+/corpapp.htm              /corporate-apparel       301
+/eci-promotions           /corporate-apparel       301
+/sports-uniforms          /team-uniforms       301
+/sportsuniforms.html      /team-uniforms       301
+/SPORTS_UNIFORMS.html     /team-uniforms       301
+/jersey-&-lettermans-1    /team-uniforms       301
+/letter-jackets           /school-spirit-wear        301
+/letterjackets.html       /school-spirit-wear        301
+/schools.htm              /school-spirit-wear        301
+/schools/*                /school-spirit-wear        301
 /our-products             /#quote          301
 /our-products/*           /#quote          301
 /upload-artwork           /#quote          301

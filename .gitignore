@@ -7,3 +7,4 @@ node_modules/
 Claude outputs/
 private/
 .claude/
+build_pages.py
