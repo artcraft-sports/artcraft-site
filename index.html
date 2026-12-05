@@ -1960,7 +1960,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       if (p[1]) fd.set("mock2", p[1], "shirt-back.png");
       return fetch("/", { method: "POST", body: fd });
     })
-      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); showDone(r); try { gtag("event", "generate_lead", { currency: "USD", value: r.total || 0, pieces: r.qty, garment: g.label || g.name }); } catch (e) {} })
+      .then(function(res){ if (!res.ok) throw new Error("HTTP " + res.status); showDone(r); try { gtag("event", "generate_lead", { currency: "USD", value: r.total || 0, pieces: r.qty, garment: g.label || g.name }); /* Same moment, under the name Google Ads counts as a quote (its "Submit lead forms" goal). */ gtag("event", "manual_event_SUBMIT_LEAD_FORM", { currency: "USD", value: r.total || 0 }); } catch (e) {} })
       .catch(function(){ sendErr.textContent = "Your request didn't go through. Check your connection and try again, or call (602) 955-7301."; })
       .then(function(){ btn.disabled = false; btn.textContent = "Send my request"; });
   });
