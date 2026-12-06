@@ -2,7 +2,7 @@
    Do not edit by hand: change private/costs.json and re-run the script. */
 window.ARTCRAFT_PRICING = {
  "sample": false,
- "updated": "2026-11-29",
+ "updated": "2026-12-06",
  "garments": [
   {
    "id": "pc54",
@@ -318,7 +318,7 @@ window.ARTCRAFT_PRICING = {
    0.5,
    0.5
   ],
-  "screenPerColor": 40.0,
+  "screenPerColor": 25.0,
   "artPerHour": 70.0,
   "specialInkPct": 25
  },
