@@ -256,6 +256,7 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .tile .art{aspect-ratio:1/1;background:linear-gradient(180deg,#E7EAF0,#DCE0E8);border-radius:6px;display:grid;place-items:center;position:relative;overflow:hidden}
 .tile .art svg{width:72%;height:auto}
 .tile .art.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .art.photo{aspect-ratio:4/3;background:var(--white);border:1px solid var(--line)}
 .tile .tag{position:absolute;top:10px;left:10px;font:700 12px/1 var(--f-head);text-transform:uppercase;letter-spacing:.1em;background:#FFF1C7;color:#5C4300;padding:6px 8px;border-radius:3px}
 .tile figcaption strong{display:block;font:700 19px/1.15 var(--f-head);text-transform:uppercase}
 .tile figcaption span{color:var(--muted);font-size:15px}
@@ -784,24 +785,21 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     </div>
   </div>
 
-  <div hidden class="band band-paper">
+  <div class="band band-paper">
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <p class="kicker">Trusted across Arizona</p>
+          <p class="kicker">Recent work</p>
           <h2 class="h2">Worn on fields, courts and sidelines.</h2>
         </div>
+        <a class="text-link" href="/team-uniforms">More team work</a>
       </div>
-      <div class="logo-grid" aria-label="Customer logo placeholders">
-        <div class="logo-ph">[Team logo]</div><div class="logo-ph">[School logo]</div><div class="logo-ph">[Pro team logo]</div><div class="logo-ph">[League logo]</div><div class="logo-ph">[College logo]</div><div class="logo-ph">[Business logo]</div>
+      <div class="work-grid">
+        <figure class="tile"><div class="art photo"><img src="/images/work/hockey-jersey-front-back.jpg" alt="Pro hockey game jersey, front and back, with sewn-on crest, name and numbers" width="1200" height="900" loading="lazy"></div><figcaption><strong>Pro hockey game jerseys</strong><span>Sewn twill and embroidery</span></figcaption></figure>
+        <figure class="tile"><div class="art photo"><img src="/images/work/football-jerseys-twill-numbers.jpg" alt="Black football jerseys with sewn-on white and teal numbers" width="1200" height="900" loading="lazy"></div><figcaption><strong>Football game jerseys</strong><span>Sewn twill names and numbers</span></figcaption></figure>
+        <figure class="tile"><div class="art photo"><img src="/images/work/sewn-twill-names-numbers.jpg" alt="Close view of white hockey jerseys with sewn-on black and blue names and numbers" width="1200" height="900" loading="lazy"></div><figcaption><strong>Names and numbers, up close</strong><span>Appliqué</span></figcaption></figure>
+        <figure class="tile"><div class="art photo"><img src="/images/work/full-color-hoodie-print.jpg" alt="Black hoodie with a full-color round event logo printed on the chest" width="1200" height="900" loading="lazy"></div><figcaption><strong>Event hoodies</strong><span>Full-color print</span></figcaption></figure>
       </div>
-      <figure class="quote-ph" style="margin:0">
-        <span class="qmark" aria-hidden="true">"</span>
-        <div>
-          <blockquote><span class="ph">[Customer quote, pulled word for word from a real Google review, used with the reviewer's permission.]</span></blockquote>
-          <cite><span class="ph">[Name, Team or School]</span></cite>
-        </div>
-      </figure>
     </div>
   </div>
 

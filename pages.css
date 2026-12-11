@@ -222,6 +222,7 @@ a,button,label{-webkit-tap-highlight-color:transparent}
 .tile .art{aspect-ratio:1/1;background:linear-gradient(180deg,#E7EAF0,#DCE0E8);border-radius:6px;display:grid;place-items:center;position:relative;overflow:hidden}
 .tile .art svg{width:72%;height:auto}
 .tile .art.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .art.photo{aspect-ratio:4/3;background:var(--white);border:1px solid var(--line)}
 .tile .tag{position:absolute;top:10px;left:10px;font:700 12px/1 var(--f-head);text-transform:uppercase;letter-spacing:.1em;background:#FFF1C7;color:#5C4300;padding:6px 8px;border-radius:3px}
 .tile figcaption strong{display:block;font:700 19px/1.15 var(--f-head);text-transform:uppercase}
 .tile figcaption span{color:var(--muted);font-size:15px}
@@ -533,4 +534,5 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .crumbs a{text-decoration:none}
 .crumbs a:hover{color:var(--white);text-decoration:underline}
 .site-nav .dd + .dd .dd-menu{min-width:250px}
+.photo-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
 @media (max-width:560px){.faq{grid-template-columns:1fr}}
