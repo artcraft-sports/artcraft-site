@@ -86,6 +86,12 @@ window.ARTCRAFT_COLORS = {
     "#7BAFD4",
     "light",
     "carolina"
+   ],
+   [
+    "Safety Green",
+    "#C9E32B",
+    "light",
+    "safetygreen"
    ]
   ],
   "pc61": [

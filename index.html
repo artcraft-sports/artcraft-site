@@ -422,6 +422,42 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 .mock-tabs button{font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.06em;padding:8px 16px;border:0;background:var(--white);color:var(--navy);cursor:pointer}
 .mock-tabs button[aria-pressed="true"]{background:var(--navy);color:var(--white)}
 .mock-note{color:var(--muted);font-size:13.5px;margin-top:8px}
+.mock svg{cursor:pointer}
+.mock-edit{font:700 15px/1 var(--f-head);text-transform:uppercase;letter-spacing:.05em;color:var(--navy);background:var(--white);border:2px solid var(--navy);border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer;margin-top:10px}
+.mock-edit:hover{background:var(--paper)}
+
+/* Design editor (opens over the page) */
+.studio{border:0;border-radius:8px;padding:0;width:min(1000px,96vw);max-height:94vh;overflow:auto;box-shadow:0 30px 80px rgba(3,23,58,.45);color:var(--ink);font-family:var(--f-body)}
+.studio::backdrop{background:rgba(3,23,58,.6)}
+.studio-head{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--white);z-index:2}
+.studio-head h2{font-weight:800;text-transform:uppercase;font-size:26px;line-height:1}
+.studio-head .btn{margin:0}
+.studio-body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr)}
+.studio-stage{background:#E9EDF3;padding:14px 16px 18px;text-align:center}
+#studio-svg{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;touch-action:none;-webkit-user-select:none;user-select:none;outline:0}
+.studio-panel{padding:18px 20px 22px;display:grid;gap:16px;align-content:start}
+.studio-panel h3{font-weight:800;text-transform:uppercase;font-size:19px;line-height:1.1}
+.studio-panel p{color:var(--muted);font-size:15px}
+.studio-panel label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.studio-in{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:4px;background:var(--white);color:var(--ink);min-height:44px}
+.studio-in:focus{border-color:var(--navy);outline:0}
+.sw-row{display:flex;flex-wrap:wrap;gap:7px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid #AEB6C6;cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--white),0 0 0 5px var(--navy)}
+.sw.none{background:linear-gradient(135deg,#fff 44%,#BB1916 44% 56%,#fff 56%)}
+.studio-btns{display:flex;flex-wrap:wrap;gap:8px}
+.studio-btns button{font:700 14px/1 var(--f-head);text-transform:uppercase;letter-spacing:.05em;padding:10px 12px;border:2px solid var(--navy);background:var(--white);color:var(--navy);border-radius:4px;cursor:pointer;min-height:42px}
+.studio-btns button:hover{background:var(--paper)}
+.studio-btns button.main{background:var(--navy);color:var(--white)}
+.studio-btns button.danger{border-color:var(--error);color:var(--error)}
+.studio-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.studio-list button{width:100%;text-align:left;font:inherit;font-size:15px;padding:9px 12px;border:2px solid var(--line);border-radius:4px;background:var(--white);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-list button[aria-pressed="true"]{border-color:var(--navy);font-weight:600}
+@media (max-width:760px){
+  .studio{width:100vw;max-width:100vw;height:100vh;max-height:100vh;border-radius:0;margin:0}
+  .studio-body{grid-template-columns:1fr}
+  #studio-svg{max-width:400px}
+}
 .art-tools{margin-top:14px}
 .art-src{font-size:14px;line-height:1.35}
 .art-src.from{color:var(--navy);font-weight:600}
@@ -1224,6 +1260,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
           <svg id="mock-svg" viewBox="0 0 200 200" role="img" aria-label="Rough preview of your shirt"></svg>
           <div class="mock-tabs" id="mock-tabs" hidden><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div>
           <p class="mock-note" id="mock-note"></p>
+          <button type="button" class="mock-edit" id="mock-edit">Edit design: add text, move or resize</button>
         </div>
         <div id="est-body"></div>
         <button type="submit" form="q-form" class="btn btn-gold" id="q-submit">Send my request</button>
@@ -1253,6 +1290,18 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
 </section>
 
 </main>
+
+<dialog class="studio" id="studio" aria-labelledby="studio-title">
+  <div class="studio-head"><h2 id="studio-title">Design your shirt</h2><button type="button" class="btn btn-dark btn-sm" id="studio-done">Done</button></div>
+  <div class="studio-body">
+    <div class="studio-stage">
+      <svg id="studio-svg" viewBox="-10 -16 220 220" tabindex="0" role="img" aria-label="Shirt design area. Drag an item to move it."></svg>
+      <div class="mock-tabs" id="studio-tabs"><button type="button" data-side="front" aria-pressed="true">Front</button><button type="button" data-side="back" aria-pressed="false">Back</button></div>
+      <p class="mock-note">Drag to move. Corners resize, side handles stretch, the top handle turns it. Rough preview, not a proof.</p>
+    </div>
+    <div class="studio-panel" id="studio-panel"></div>
+  </div>
+</dialog>
 
 <footer class="site-footer">
   <div class="wrap foot-grid">
@@ -1662,7 +1711,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (x1 < 0) { x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
     var cv = document.createElement("canvas"); cv.width = x1 - x0 + 1; cv.height = y1 - y0 + 1;
     cv.getContext("2d").putImageData(new ImageData(out, w, h), -x0, -y0);
-    a.url = cv.toDataURL("image/png");
+    a.url = cv.toDataURL("image/png"); a.cw = cv.width; a.ch = cv.height; a.box = null;
     /* color count: coarse bins, merged into clusters */
     var bins = {}, total = 0, step = Math.max(1, Math.floor(Math.sqrt(w * h / 40000)));
     for (y = 0; y < h; y += step) for (x = 0; x < w; x += step) {
@@ -1732,7 +1781,18 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     SIDES.forEach(function(side){
       var a = ART[side], tag = $("#src-" + side), label = SIDE_LABEL[side] + " art";
       tag.hidden = true; tag.className = "hint art-src";
-      if (!a) return;
+      var tx = side === "sleeve" ? [] : textInks(side);
+      if (!a) {
+        if (side !== "sleeve") {
+          if (tx.length && TXT_APPLIED[side] !== tx.join()) $("#e-" + side).value = String(Math.min(6, tx.length));
+          TXT_APPLIED[side] = tx.join();
+        }
+        if (tx.length) {
+          html += '<div class="art-found"><b>' + SIDE_LABEL[side] + ' text: ' + tx.length + ' ink color' + (tx.length > 1 ? 's' : '') + '</b><div class="dots">' + tx.map(function(c){ return '<span><i style="background:' + inkCss(c) + '"></i>' + esc(c) + '</span>'; }).join("") + '</div></div>';
+          summary.push(SIDE_LABEL[side] + " text: " + tx.join(", "));
+        }
+        return;
+      }
       if (a.nopreview) { html += '<div class="art-found"><b>' + label + ' attached</b><p>No preview for this file type. We\'ll confirm the ink colors on your proof.</p></div>'; return; }
       if (a.empty) { html += '<div class="art-found"><b>' + label + '</b><p>We couldn\'t read any artwork in this file.</p></div>'; return; }
       if (a.photo) {
@@ -1741,7 +1801,9 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
         summary.push(label + ": full-color (auto-detected)"); return;
       }
       var clash = shirt && a.colors.length > 1 ? a.colors.filter(function(c){ return dist(c.rgb, shirt) < 55; })[0] : null;
-      var inks = a.colors.filter(function(c){ return c !== clash; }), n = inks.length, sel = $("#e-" + side), want = String(Math.min(6, n));
+      var inks = a.colors.filter(function(c){ return c !== clash; });
+      tx.forEach(function(c){ if (!inks.some(function(k){ return k.name === c; })) inks.push({ name: c, css: inkCss(c) }); });
+      var n = inks.length, sel = $("#e-" + side), want = String(Math.min(6, n));
       if (a.applied !== n) { sel.value = want; a.applied = n; }
       html += '<div class="art-found"><b>' + label + ': ' + n + ' ink color' + (n > 1 ? 's' : '') + ' found</b><div class="dots">' +
         inks.map(function(c){ return '<span><i style="background:' + c.css + '"></i>' + esc(c.name) + '</span>'; }).join("") + '</div>' +
@@ -1766,14 +1828,15 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   function renderMock(){
     var g = currentGarment(), box = $("#mock");
     var show = !/^(cap|jacket|other)$/.test(g.category); box.hidden = !show; if (!show) return;
-    if (mockSide === "back" && !ART.back) mockSide = "front";
+    if (mockSide === "back" && !sideHas("back")) mockSide = "front";
     $("#mock-svg").innerHTML = mockMarkup(mockSide);
-    $("#mock-tabs").hidden = !(ART.front && ART.back);
+    $("#mock-tabs").hidden = !(sideHas("front") && sideHas("back"));
     $$("#mock-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === mockSide)); });
-    $("#mock-note").textContent = (ART.front || ART.back || ART.sleeve) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below to see it on the shirt.";
+    $("#mock-note").textContent = (sideHas("front") || sideHas("back") || ART.sleeve) ? "Rough preview, not a proof. We send a proof before we print." : "Attach your art below, or add text, to see it on the shirt.";
+    if ($("#studio").open) studioRender();
   }
   /* The shirt drawing for one side, as SVG markup */
-  function mockMarkup(side){
+  function mockMarkup(side, noText){
     var g = currentGarment();
     var hood = /^pc78/.test(g.id), polo = g.category === "polo" || g.id === "y500", ls = hood || g.category === "longsleeve" || g.id === "pc54yls";
     var picked = pickedColor(), fill = picked ? picked[1] : ($("#e-dark").checked ? "#2B3550" : "#F4F5F7");
@@ -1783,23 +1846,88 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
       : '<path d="M62 24 Q100 -8 138 24 Q100 50 62 24 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 Q100 -8 138 24 Q100 50 62 24 Z" fill="rgba(0,0,0,.14)"></path><path d="M68 142 H132 L140 176 H60 Z" fill="rgba(0,0,0,.07)" ' + line + '></path>';
     if (polo) svg += back ? '<path d="M62 24 Q100 10 138 24 Q100 36 62 24 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 Q100 10 138 24 Q100 36 62 24 Z" fill="rgba(0,0,0,.1)"></path>'
       : '<path d="M62 24 L100 46 L82 62 Z M138 24 L100 46 L118 62 Z" fill="' + esc(fill) + '" ' + line + '></path><path d="M62 24 L100 46 L82 62 Z M138 24 L100 46 L118 62 Z" fill="rgba(0,0,0,.1)"></path><path d="M100 46 V82" ' + line + ' fill="none"></path>';
-    var chest = !back && $("#e-place").value === "chest";
-    var r = back ? [62, 46, 76, 100] : chest ? [108, 62, 28, 28] : hood ? [66, 66, 68, 68] : polo ? [66, 86, 68, 72] : [64, 62, 72, 88];
-    if (a && a.url) svg += '<image href="' + a.url + '" x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" preserveAspectRatio="xMid' + (chest ? "YMid" : "YMin") + ' meet"></image>';
+    if (a && a.url) { var b = artBox(side); svg += '<image data-l="img" href="' + a.url + '" x="' + (b.cx - b.w / 2) + '" y="' + (b.cy - b.h / 2) + '" width="' + b.w + '" height="' + b.h + '" preserveAspectRatio="none"' + (b.rot ? ' transform="rotate(' + b.rot + ' ' + b.cx + ' ' + b.cy + ')"' : '') + '></image>'; }
     else if (a && a.nopreview) svg += '<text x="100" y="110" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, Arial, sans-serif" font-weight="700" font-size="13" fill="#8A93A6">ART ATTACHED</text>';
     var sl = ART.sleeve;
     if (!back && sl && sl.url) svg += '<image href="' + sl.url + '" x="' + (ls ? 15 : 13) + '" y="' + (ls ? 56 : 60) + '" width="22" height="22" preserveAspectRatio="xMidYMid meet"></image>';
+    if (!noText && DESIGN[side]) svg += DESIGN[side].map(textSvg).join("");
     return svg;
+  }
+  /* Where printing normally goes on this side: [x, y, width, height] in the drawing's units */
+  function printRect(side){
+    var g = currentGarment(), hood = /^pc78/.test(g.id), polo = g.category === "polo" || g.id === "y500";
+    var back = side === "back", chest = !back && !!ART.front && $("#e-place").value === "chest";
+    return back ? [62, 46, 76, 100] : chest ? [108, 62, 28, 28] : hood ? [66, 66, 68, 68] : polo ? [66, 86, 68, 72] : [64, 62, 72, 88];
+  }
+  /* The artwork's box on the shirt: the customer's own placement if they moved it, else fitted into the print area */
+  function artBox(side){
+    var a = ART[side]; if (a.box) return a.box;
+    var r = printRect(side), chest = side === "front" && $("#e-place").value === "chest";
+    var sc = Math.min(r[2] / a.cw, r[3] / a.ch), w = a.cw * sc, h = a.ch * sc;
+    return { cx: r[0] + r[2] / 2, cy: chest ? r[1] + r[3] / 2 : r[1] + h / 2, w: w, h: h, rot: 0 };
+  }
+
+  /* ---------- Text the customer adds in the design editor ---------- */
+  var DESIGN = { front: [], back: [] }, TXT_APPLIED = { front: "", back: "" }, textSeq = 0;
+  /* name, CSS font stack, weight, loaded only when the editor opens */
+  var FONTS = [
+    ["Varsity", '"Graduate", Georgia, serif', 400],
+    ["Block", '"Barlow Condensed", "Arial Narrow", Arial, sans-serif', 800],
+    ["Clean", '"Barlow", "Helvetica Neue", Arial, sans-serif', 700],
+    ["Heavy", '"Anton", Impact, "Arial Black", sans-serif', 400],
+    ["Script", '"Pacifico", "Brush Script MT", cursive', 400],
+    ["Marker", '"Permanent Marker", "Comic Sans MS", cursive', 400],
+    ["Serif", 'Georgia, "Times New Roman", serif', 700]
+  ];
+  function inkCss(name){ var k = INK.filter(function(i){ return i[0] === name; })[0] || INK[1]; return "rgb(" + k[1] + "," + k[2] + "," + k[3] + ")"; }
+  function fontCss(f, px){ return f[2] + " " + px + "px " + f[1]; }
+  var measureCx = document.createElement("canvas").getContext("2d");
+  /* Natural size of a line of text at 20 units tall type, measured the same way the picture is drawn */
+  function measureText(t){
+    measureCx.font = fontCss(FONTS[t.font], 100);
+    var m = measureCx.measureText(t.text || " ");
+    var l = m.actualBoundingBoxLeft || 0, r = m.actualBoundingBoxRight || m.width || 50, as = m.actualBoundingBoxAscent || 72, de = m.actualBoundingBoxDescent || 0;
+    t.nw = Math.max(1, (l + r) / 5); t.nh = Math.max(1, (as + de) / 5); t.ox = (r - l) / 10; t.oy = (de - as) / 10;
+  }
+  /* Re-measure after the words or font change, keeping the height and any stretch the customer applied */
+  function remeasure(t){
+    var k = t.nw ? (t.w / t.h) / (t.nw / t.nh) : 1; measureText(t);
+    t.w = Math.max(6, t.h * (t.nw / t.nh) * k);
+  }
+  function textSvg(t){
+    if (!t.text.trim()) return "";
+    var f = FONTS[t.font];
+    return '<text data-l="' + t.id + '" x="0" y="0" font-family="' + esc(f[1]) + '" font-weight="' + f[2] + '" font-size="20" fill="' + inkCss(t.color) + '"' +
+      (t.outline ? ' stroke="' + inkCss(t.outline) + '" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"' : '') +
+      ' transform="translate(' + t.cx + ' ' + t.cy + ') rotate(' + t.rot + ') scale(' + (t.w / t.nw) + ' ' + (t.h / t.nh) + ') translate(' + (-t.ox) + ' ' + (-t.oy) + ')">' + esc(t.text) + '</text>';
+  }
+  function textCanvas(cx, t){
+    if (!t.text.trim()) return;
+    cx.save(); cx.translate(t.cx, t.cy); cx.rotate(t.rot * Math.PI / 180); cx.scale(t.w / t.nw, t.h / t.nh); cx.translate(-t.ox, -t.oy);
+    cx.font = fontCss(FONTS[t.font], 20); cx.textAlign = "left"; cx.textBaseline = "alphabetic";
+    if (t.outline) { cx.lineWidth = 1.6; cx.lineJoin = "round"; cx.strokeStyle = inkCss(t.outline); cx.strokeText(t.text, 0, 0); }
+    cx.fillStyle = inkCss(t.color); cx.fillText(t.text, 0, 0); cx.restore();
+  }
+  function sideTexts(side){ return (DESIGN[side] || []).filter(function(t){ return t.text.trim(); }); }
+  function sideHas(side){ return !!ART[side] || sideTexts(side).length > 0; }
+  function textInks(side){ var out = []; sideTexts(side).forEach(function(t){ [t.color, t.outline].forEach(function(c){ if (c && out.indexOf(c) < 0) out.push(c); }); }); return out; }
+  /* Plain-words description of the added text, for the shop */
+  function textNotes(side){
+    return sideTexts(side).map(function(t){ return 'Text "' + t.text.trim() + '" (' + FONTS[t.font][0] + ", " + t.color.toLowerCase() + (t.outline ? " with " + t.outline.toLowerCase() + " outline" : "") + ")"; });
   }
   /* A PNG of the shirt drawing, for the shop's email. Resolves with null if the browser can't make one. */
   function mockPng(side){
     return new Promise(function(done){
       var t = setTimeout(function(){ done(null); }, 4000), end = function(b){ clearTimeout(t); done(b); };
       try {
-        var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 220 220" width="660" height="660"><rect x="-10" y="-16" width="220" height="220" fill="#E9EDF3"></rect>' + mockMarkup(side) + '</svg>';
+        var src = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 220 220" width="660" height="660"><rect x="-10" y="-16" width="220" height="220" fill="#E9EDF3"></rect>' + mockMarkup(side, true) + '</svg>';
         var img = new Image();
         img.onload = function(){
-          try { var cv = document.createElement("canvas"); cv.width = cv.height = 660; cv.getContext("2d").drawImage(img, 0, 0, 660, 660); cv.toBlob(function(b){ end(b); }, "image/png"); } catch (e) { end(null); }
+          try {
+            var cv = document.createElement("canvas"); cv.width = cv.height = 660; var cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, 660, 660);
+            cx.setTransform(3, 0, 0, 3, 30, 48); (DESIGN[side] || []).forEach(function(t){ textCanvas(cx, t); });
+            cv.toBlob(function(b){ end(b); }, "image/png");
+          } catch (e) { end(null); }
         };
         img.onerror = function(){ end(null); };
         img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
@@ -1807,6 +1935,161 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     });
   }
   $("#mock-tabs").addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; mockSide = b.getAttribute("data-side"); renderMock(); });
+  $("#e-place").addEventListener("change", function(){ if (ART.front) { ART.front.box = null; renderMock(); } });
+
+  /* ---------- Design editor: move, resize, stretch and turn the art; add text ---------- */
+  var ST = { side: "front", sel: null, drag: null }, studio = $("#studio"), stage = $("#studio-svg"), fontsAsked = false;
+  function selGeom(){
+    if (!ST.sel) return null;
+    if (ST.sel === "img") { var a = ART[ST.side]; return a && a.url ? artBox(ST.side) : null; }
+    return DESIGN[ST.side].filter(function(t){ return t.id === ST.sel; })[0] || null;
+  }
+  /* Same, but makes the art's box the customer's own so it can be changed */
+  function editGeom(){ var g = selGeom(); if (g && ST.sel === "img" && !ART[ST.side].box) { var b = artBox(ST.side); g = ART[ST.side].box = { cx: b.cx, cy: b.cy, w: b.w, h: b.h, rot: b.rot }; } return g; }
+  function studioRender(){
+    var side = ST.side, r = printRect(side), svg = mockMarkup(side);
+    svg += '<rect x="' + r[0] + '" y="' + r[1] + '" width="' + r[2] + '" height="' + r[3] + '" fill="none" stroke="rgba(14,26,51,.4)" stroke-width=".6" stroke-dasharray="3 3" pointer-events="none"></rect>';
+    DESIGN[side].forEach(function(t){ svg += '<rect data-l="' + t.id + '" x="' + (-t.w / 2) + '" y="' + (-t.h / 2) + '" width="' + t.w + '" height="' + t.h + '" fill="transparent" transform="translate(' + t.cx + ' ' + t.cy + ') rotate(' + t.rot + ')" style="cursor:move"></rect>'; });
+    var g = selGeom();
+    if (g) {
+      var hw = g.w / 2, hh = g.h / 2, dot = function(x, y, mode, cur){ return '<g data-h="' + mode + '" style="cursor:' + cur + '"><circle cx="' + x + '" cy="' + y + '" r="4.4" fill="transparent"></circle><circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#fff" stroke="#BB1916" stroke-width="1.2"></circle></g>'; };
+      svg += '<g transform="translate(' + g.cx + ' ' + g.cy + ') rotate(' + g.rot + ')"><rect x="' + (-hw) + '" y="' + (-hh) + '" width="' + g.w + '" height="' + g.h + '" fill="none" stroke="#BB1916" stroke-width=".9" pointer-events="none"></rect>' +
+        '<line x1="0" y1="' + (-hh) + '" x2="0" y2="' + (-hh - 14) + '" stroke="#BB1916" stroke-width=".9" pointer-events="none"></line>' +
+        dot(-hw, -hh, "scale", "nwse-resize") + dot(hw, -hh, "scale", "nesw-resize") + dot(hw, hh, "scale", "nwse-resize") + dot(-hw, hh, "scale", "nesw-resize") +
+        dot(-hw - 5, 0, "sx", "ew-resize") + dot(hw + 5, 0, "sx", "ew-resize") + dot(0, hh + 5, "sy", "ns-resize") + dot(0, -hh - 14, "rot", "grab") + '</g>';
+    }
+    stage.innerHTML = svg;
+    $$("#studio-svg [data-l]").forEach(function(n){ n.style.cursor = "move"; });
+    $$("#studio-tabs button").forEach(function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-side") === side)); });
+  }
+  function swatches(attr, current, withNone){
+    return '<div class="sw-row">' + (withNone ? '<button type="button" class="sw none" ' + attr + '="" aria-pressed="' + (!current) + '" title="None" aria-label="None"></button>' : '') +
+      INK.map(function(k){ return '<button type="button" class="sw" ' + attr + '="' + k[0] + '" aria-pressed="' + (k[0] === current) + '" title="' + k[0] + '" aria-label="' + k[0] + '" style="background:rgb(' + k[1] + ',' + k[2] + ',' + k[3] + ')"></button>'; }).join("") + '</div>';
+  }
+  function studioPanel(){
+    var side = ST.side, a = ART[side], hasImg = a && a.url, g = selGeom(), h = "";
+    h += '<div class="studio-btns"><button type="button" class="main" data-act="addtext">+ Add text</button><button type="button" data-act="addimg">' + (a ? "Replace image" : "+ Add image") + '</button></div>';
+    var items = (hasImg ? [["img", "Image: " + a.name]] : []).concat(DESIGN[side].map(function(t){ return [t.id, "Text: " + (t.text.trim() || "(empty)")]; }));
+    if (items.length) h += '<div><h3>On the ' + side + '</h3><ul class="studio-list" style="margin-top:8px">' + items.map(function(i){ return '<li><button type="button" data-pick="' + i[0] + '" aria-pressed="' + (i[0] === ST.sel) + '">' + esc(i[1]) + '</button></li>'; }).join("") + '</ul></div>';
+    else h += '<p>Add text or an image to start. A dashed box shows where printing normally goes.</p>';
+    if (a && !hasImg) h += '<p>' + esc(a.name) + ' is attached but can\'t be shown here. We\'ll place it on your proof.</p>';
+    if (g && ST.sel !== "img") {
+      h += '<div><label for="st-text">Words</label><input class="studio-in" type="text" id="st-text" maxlength="40" value="' + esc(g.text) + '" autocomplete="off"></div>' +
+        '<div><label for="st-font">Lettering style</label><select class="studio-in" id="st-font">' + FONTS.map(function(f, i){ return '<option value="' + i + '"' + (i === g.font ? " selected" : "") + '>' + f[0] + '</option>'; }).join("") + '</select></div>' +
+        '<div><label>Color</label>' + swatches("data-color", g.color, false) + '</div>' +
+        '<div><label>Outline</label>' + swatches("data-outline", g.outline, true) + '</div>';
+    }
+    if (g) h += '<div class="studio-btns"><button type="button" data-act="center">Center</button><button type="button" data-act="straight">Straighten</button><button type="button" data-act="unstretch">Undo stretch</button>' +
+      (ST.sel !== "img" ? '<button type="button" data-act="dup">Duplicate</button>' : '<button type="button" data-act="fit">Standard size</button>') +
+      '<button type="button" class="danger" data-act="del">' + (ST.sel === "img" ? "Remove image" : "Delete") + '</button></div>';
+    $("#studio-panel").innerHTML = h;
+  }
+  function studioAll(){ studioRender(); studioPanel(); }
+  function studioOpen(side){
+    ST.side = side === "back" ? "back" : "front"; ST.sel = null;
+    if (!fontsAsked) { fontsAsked = true; var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Anton&family=Pacifico&family=Permanent+Marker&display=swap"; document.head.appendChild(l); }
+    studioAll(); if (studio.showModal) studio.showModal(); else studio.setAttribute("open", "");
+  }
+  function studioClose(){ if (studio.close) studio.close(); else studio.removeAttribute("open"); }
+  function addText(copy){
+    var r = printRect(ST.side), dark = (function(){ var p = pickedColor(), c = p ? hexRgb(p[1]) : ($("#e-dark").checked ? [43, 53, 80] : [244, 245, 247]); return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2] < 140; })();
+    var t = copy ? JSON.parse(JSON.stringify(copy)) : { text: "YOUR TEXT", font: 0, color: dark ? "White" : "Navy", outline: "", rot: 0, cx: r[0] + r[2] / 2, cy: r[1] + Math.min(r[3] / 2, 16 + DESIGN[ST.side].length * 16), h: 0, w: 0 };
+    t.id = "t" + (++textSeq);
+    if (copy) { t.cy = Math.min(196, t.cy + t.h + 4); } else { t.fresh = true; fitText(t); }
+    DESIGN[ST.side].push(t); ST.sel = t.id; mockSide = ST.side; return t;
+  }
+  /* Starting size for text nobody has resized yet: a readable height, no wider than the print area */
+  function fitText(t){
+    var r = printRect(ST.side); measureText(t);
+    t.h = Math.min(16, r[3] / 2); t.w = t.h * t.nw / t.nh; if (t.w > r[2]) { t.w = r[2]; t.h = t.w * t.nh / t.nw; }
+  }
+  function useFont(t, i){
+    t.font = i; if (t.fresh) fitText(t); else remeasure(t);
+    if (document.fonts && document.fonts.load) document.fonts.load(fontCss(FONTS[i], 100), t.text || "A").then(function(){
+      ["front", "back"].forEach(function(sd){ DESIGN[sd].forEach(function(x){ if (x.font === i) { if (x.fresh) fitText(x); else remeasure(x); } }); }); studioRender(); renderEstimate();
+    }, function(){});
+  }
+  function stagePt(e){ var b = stage.getBoundingClientRect(); return [-10 + (e.clientX - b.left) / b.width * 220, -16 + (e.clientY - b.top) / b.height * 220]; }
+  stage.addEventListener("pointerdown", function(e){
+    var hd = e.target.closest("[data-h]"), ly = e.target.closest("[data-l]"), mode = null;
+    if (hd && ST.sel) mode = hd.getAttribute("data-h");
+    else if (ly) { var id = ly.getAttribute("data-l"); if (ST.sel !== id) { ST.sel = id; studioPanel(); } mode = "move"; }
+    else { if (ST.sel) { ST.sel = null; studioAll(); } return; }
+    var g = editGeom(); if (!g) return;
+    var p0 = stagePt(e), r0 = -g.rot * Math.PI / 180, x0 = p0[0] - g.cx, y0 = p0[1] - g.cy;
+    /* how far outside the box edge the handle was grabbed, so stretching doesn't jump */
+    ST.drag = { mode: mode, p0: p0, g0: { cx: g.cx, cy: g.cy, w: g.w, h: g.h, rot: g.rot },
+      ox: Math.abs(x0 * Math.cos(r0) - y0 * Math.sin(r0)) - g.w / 2, oy: Math.abs(x0 * Math.sin(r0) + y0 * Math.cos(r0)) - g.h / 2 };
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault(); studioRender();
+  });
+  stage.addEventListener("pointermove", function(e){
+    var d = ST.drag; if (!d) return; var g = selGeom(); if (!g) return;
+    var p = stagePt(e), g0 = d.g0, rad = -g0.rot * Math.PI / 180, dx = p[0] - g0.cx, dy = p[1] - g0.cy;
+    var lx = dx * Math.cos(rad) - dy * Math.sin(rad), ly = dx * Math.sin(rad) + dy * Math.cos(rad);
+    if (d.mode !== "move") g.fresh = false;
+    if (d.mode === "move") {
+      g.cx = Math.max(-4, Math.min(204, g0.cx + p[0] - d.p0[0])); g.cy = Math.max(-10, Math.min(198, g0.cy + p[1] - d.p0[1]));
+      if (Math.abs(g.cx - 100) < 1.8) g.cx = 100;
+    } else if (d.mode === "scale") {
+      var sc = Math.max(Math.abs(lx) / (g0.w / 2), Math.abs(ly) / (g0.h / 2), 5 / Math.min(g0.w, g0.h)); sc = Math.min(sc, 200 / Math.max(g0.w, g0.h));
+      g.w = g0.w * sc; g.h = g0.h * sc;
+    } else if (d.mode === "sx") g.w = Math.max(5, Math.min(200, 2 * (Math.abs(lx) - d.ox)));
+    else if (d.mode === "sy") g.h = Math.max(5, Math.min(200, 2 * (Math.abs(ly) - d.oy)));
+    else if (d.mode === "rot") {
+      var ang = Math.atan2(p[0] - g0.cx, -(p[1] - g0.cy)) * 180 / Math.PI, near = Math.round(ang / 45) * 45;
+      g.rot = Math.round(Math.abs(ang - near) < 4 ? near : ang);
+    }
+    studioRender();
+  });
+  function dragEnd(){ if (!ST.drag) return; ST.drag = null; mockSide = ST.side; renderEstimate(); }
+  stage.addEventListener("pointerup", dragEnd); stage.addEventListener("pointercancel", dragEnd);
+  stage.addEventListener("keydown", function(e){
+    var g = ST.sel && editGeom(); if (!g) return;
+    var step = e.shiftKey ? 5 : 1, k = e.key;
+    if (k === "ArrowLeft") g.cx -= step; else if (k === "ArrowRight") g.cx += step; else if (k === "ArrowUp") g.cy -= step; else if (k === "ArrowDown") g.cy += step;
+    else if ((k === "Delete" || k === "Backspace") && ST.sel !== "img") { DESIGN[ST.side] = DESIGN[ST.side].filter(function(t){ return t.id !== ST.sel; }); ST.sel = null; studioPanel(); }
+    else return;
+    e.preventDefault(); renderEstimate();
+  });
+  $("#studio-tabs").addEventListener("click", function(e){ var b = e.target.closest("button"); if (!b) return; ST.side = b.getAttribute("data-side"); ST.sel = null; studioAll(); });
+  $("#studio-panel").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var side = ST.side, act = b.getAttribute("data-act"), g;
+    if (b.hasAttribute("data-pick")) { ST.sel = b.getAttribute("data-pick"); studioAll(); return; }
+    if (b.hasAttribute("data-color") || b.hasAttribute("data-outline")) {
+      g = selGeom(); if (!g) return;
+      if (b.hasAttribute("data-color")) g.color = b.getAttribute("data-color"); else g.outline = b.getAttribute("data-outline");
+      studioPanel(); renderEstimate(); return;
+    }
+    if (act === "addtext") { addText(); studioPanel(); renderEstimate(); var inp = $("#st-text"); if (inp) { inp.focus(); inp.select(); } return; }
+    if (act === "addimg") { $(side === "front" ? "#q-art" : "#q-art2").click(); return; }
+    g = editGeom(); if (!g) return;
+    if (act === "center") g.cx = 100;
+    else if (act === "straight") g.rot = 0;
+    else if (act === "unstretch") { var asp = ST.sel === "img" ? ART[side].cw / ART[side].ch : g.nw / g.nh; g.w = g.h * asp; }
+    else if (act === "fit") { ART[side].box = null; }
+    else if (act === "dup") { addText(g); }
+    else if (act === "del") {
+      if (ST.sel === "img") { $(side === "front" ? "#q-art" : "#q-art2").value = ""; ART[side] = null; listFiles(); }
+      else DESIGN[side] = DESIGN[side].filter(function(t){ return t.id !== ST.sel; });
+      ST.sel = null;
+    }
+    studioPanel(); renderEstimate();
+  });
+  $("#studio-panel").addEventListener("input", function(e){
+    var g = selGeom(); if (!g || ST.sel === "img") return;
+    if (e.target.id === "st-text") { g.text = e.target.value; if (g.fresh) fitText(g); else remeasure(g); var pk = $('#studio-panel [data-pick="' + g.id + '"]'); if (pk) pk.textContent = "Text: " + (g.text.trim() || "(empty)"); studioRender(); renderArtTools(); $("#mock-svg").innerHTML = mockMarkup(mockSide); }
+    else if (e.target.id === "st-font") { useFont(g, parseInt(e.target.value, 10) || 0); studioRender(); renderEstimate(); }
+  });
+  $("#studio-panel").addEventListener("change", function(e){ if (e.target.id === "st-text") { studioPanel(); renderEstimate(); } });
+  $("#studio-done").addEventListener("click", studioClose);
+  studio.addEventListener("close", function(){ ST.sel = null; DESIGN.front = sideTexts("front"); DESIGN.back = sideTexts("back"); renderEstimate(); });
+  studio.addEventListener("click", function(e){ if (e.target === studio) studioClose(); });
+  $("#mock-edit").addEventListener("click", function(){ studioOpen(mockSide); });
+  $("#mock-svg").addEventListener("click", function(){ studioOpen(mockSide); });
+  /* A new image picked while the editor is open becomes the selected item */
+  ["#q-art", "#q-art2"].forEach(function(id, i){ $(id).addEventListener("change", function(){ if (studio.open) { ST.side = i ? "back" : "front"; ST.sel = "img"; setTimeout(studioAll, 250); } }); });
   $("#q-art").addEventListener("change", function(){ loadArt("front", this.files[0], function(){ artChanged("front"); }); });
   $("#q-art2").addEventListener("change", function(){ loadArt("back", this.files[0], function(){ artChanged("back"); }); });
   $("#q-art3").addEventListener("change", function(){ loadArt("sleeve", this.files[0], function(){ artChanged("sleeve"); }); });
@@ -1953,7 +2236,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     }
     ["art", "art2", "art3", "mock", "mock2"].forEach(function(n){ var f = fd.get(n); if (!f || !f.size) fd.delete(n); });
     var shown = !r.custom && g.category !== "own" && !$("#mock").hidden;
-    Promise.all([shown ? mockPng("front") : null, shown && ART.back ? mockPng("back") : null]).then(function(p){
+    Promise.all([shown ? mockPng("front") : null, shown && sideHas("back") ? mockPng("back") : null]).then(function(p){
       if (p[0]) fd.set("mock", p[0], "shirt-front.png");
       if (p[1]) fd.set("mock2", p[1], "shirt-back.png");
       return fetch("/", { method: "POST", body: fd });
@@ -1989,10 +2272,10 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     d.place = ART.front ? $("#e-place").selectedOptions[0].text : "";
     d.spots = [];
     if (!r.custom && r.method === "screen") SIDES.forEach(function(sd){
-      var n = parseInt($("#e-" + sd).value, 10) || 0, a = ART[sd]; if (!n && !a) return;
-      d.spots.push({ spot: SIDE_LABEL[sd], inks: n, file: a ? a.name : "", seen: a && !a.nopreview && !a.empty ? (a.photo ? "Full-color art" : a.colors.map(function(c){ return c.name; }).join(", ")) : "" });
+      var n = parseInt($("#e-" + sd).value, 10) || 0, a = ART[sd], tn = sd === "sleeve" ? [] : textNotes(sd); if (!n && !a && !tn.length) return;
+      d.spots.push({ spot: SIDE_LABEL[sd], inks: n, file: a ? a.name : "", seen: [a && !a.nopreview && !a.empty ? (a.photo ? "Full-color art" : a.colors.map(function(c){ return c.name; }).join(", ")) : ""].concat(tn).filter(Boolean).join("; ") });
     });
-    else SIDES.forEach(function(sd){ if (ART[sd]) d.spots.push({ spot: SIDE_LABEL[sd], inks: 0, file: ART[sd].name, seen: "" }); });
+    else SIDES.forEach(function(sd){ var tn = sd === "sleeve" ? [] : textNotes(sd); if (ART[sd] || tn.length) d.spots.push({ spot: SIDE_LABEL[sd], inks: 0, file: ART[sd] ? ART[sd].name : "", seen: tn.join("; ") }); });
     d.special = !r.custom && r.method === "screen" && $("#e-special").checked;
     d.lines = (r.lines || []).map(function(l){ return [l[0], l[1]]; });
     d.each = r.each || 0; d.big = r.bigTotal ? [r.bigLabel, r.bigTotal] : null; d.kid = r.kidTotal ? [r.youthN, r.kidTotal] : null;
@@ -2028,7 +2311,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     if (ART.front) L.push("  Front placement: " + $("#e-place").selectedOptions[0].text);
     SIDES.forEach(function(sd){ if (ART[sd]) L.push("  " + SIDE_LABEL[sd] + " art file: " + ART[sd].name); });
     if ($("#q-artcolors").value) L.push("  Ink colors seen in the art: " + $("#q-artcolors").value);
-    if (!ART.front && !ART.back && !ART.sleeve) L.push("  No artwork attached yet");
+    ["front", "back"].forEach(function(sd){
+      textNotes(sd).forEach(function(n){ L.push("  " + SIDE_LABEL[sd] + ": " + n + ", added by the customer in the design editor"); });
+      if (ART[sd] && ART[sd].box) L.push("  " + SIDE_LABEL[sd] + " art was moved or resized by the customer; see the preview picture");
+    });
+    if (!ART.front && !ART.back && !ART.sleeve && !sideTexts("front").length && !sideTexts("back").length) L.push("  No artwork attached yet");
     L.push("", "ESTIMATE THE CUSTOMER SAW");
     if (r.total) {
       L.push("  " + money(r.each) + " each x " + r.qty + (r.bigTotal ? " + " + money(r.bigTotal) + " bigger sizes" : "") + (r.kidTotal ? " + " + money(r.kidTotal) + " toddler and youth sizes" : "") + " + " + money(r.setupTotal) + " setup = " + money(r.total));
@@ -2056,7 +2343,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     window.scrollTo(0, 0); $("#q-done").focus({ preventScroll: true });
   }
   function resetQuote(){
-    form.reset(); ART.front = ART.back = ART.sleeve = null; mockSide = "front"; $("#e-sizegrid").innerHTML = ""; sizeFor = null; sizeOpen.more = sizeOpen.youth = false; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
+    form.reset(); ART.front = ART.back = ART.sleeve = null; DESIGN.front = []; DESIGN.back = []; TXT_APPLIED.front = TXT_APPLIED.back = ""; mockSide = "front"; $("#e-sizegrid").innerHTML = ""; sizeFor = null; sizeOpen.more = sizeOpen.youth = false; $("#art-list").innerHTML = ""; $("#rush-note").hidden = true; $("#err-send").textContent = ""; $("#q-segment").value = "";
     $$(".err", form).forEach(function(p){ p.textContent = ""; });
     $$("[aria-invalid]", form).forEach(function(f){ f.removeAttribute("aria-invalid"); });
     $("#q-grid").hidden = false; $("#q-done").hidden = true;
