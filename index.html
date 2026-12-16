@@ -1150,7 +1150,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
         </fieldset>
 
         <fieldset class="q-step">
-          <legend>2. Describe your shirts</legend>
+          <legend>2. What are you ordering?</legend>
           <div class="two">
             <div class="field"><label for="e-garment">Garment</label><select id="e-garment" name="garment" aria-describedby="e-garment-detail"></select><p class="hint" id="e-garment-detail"></p></div>
             <div class="field"><label for="e-qty">How many</label><input type="number" id="e-qty" name="qty" min="12" step="1" value="24" inputmode="numeric" aria-describedby="err-qty"><p class="hint" id="e-qty-hint" hidden>Added up from the sizes below.</p><p class="err" id="err-qty"></p></div>
@@ -1550,8 +1550,11 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   /* ---------- Quote + instant estimate (one page) ---------- */
   var P = window.ARTCRAFT_PRICING || null;
   var form = $("#q-form");
-  var CAT_LABEL = { tee: "T-shirts", longsleeve: "Long sleeve", hoodie: "Hoodies", polo: "Polos", youth: "Youth sizes", toddler: "Toddler sizes", cap: "Caps", own: "Your own garments", jacket: "Other", other: "Other" };
-  var EXTRA = [{ id: "other", style: "", name: "Something else (describe it below)", category: "other" }];
+  var CAT_LABEL = { tee: "T-shirts", longsleeve: "Long sleeve", hoodie: "Hoodies", polo: "Polos", youth: "Youth sizes", toddler: "Toddler sizes", cap: "Caps", own: "Your own garments", jacket: "Other", jersey: "Jerseys and uniforms", other: "Other" };
+  var EXTRA = [
+    { id: "jersey", style: "", name: "Team jerseys (any sport)", category: "jersey" },
+    { id: "uniform", style: "", name: "Full uniforms (jerseys with pants or shorts)", category: "jersey" },
+    { id: "other", style: "", name: "Something else (describe it below)", category: "other" }];
   var METHOD_LABEL = { screen: "Screen print", embroidery: "Embroidery", applique: "Appliqué", digital: "DTG / DTF", unsure: "Not sure, recommend one" };
   var lastEst = null;
   function money(n){ return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -1568,6 +1571,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
   (function buildGarmentSelect(){
     var groups = {}, order = [];
     garments().forEach(function(g){ var c = CAT_LABEL[g.category] || "Other"; if (!groups[c]) { groups[c] = []; order.push(c); } groups[c].push(g); });
+    var ji = order.indexOf(CAT_LABEL.jersey); if (ji > 1) order.splice(1, 0, order.splice(ji, 1)[0]);   /* jerseys right after T-shirts, not buried at the end */
     $("#e-garment").innerHTML = order.map(function(c){
       return '<optgroup label="' + esc(c) + '">' + groups[c].map(function(g){ return '<option value="' + esc(g.id) + '">' + esc(g.label || g.name) + '</option>'; }).join("") + '</optgroup>';
     }).join("");
@@ -1583,7 +1587,7 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     });
     var dark = $("#e-dark").checked, method = methodVal();
     var r = { garment: g, qty: qty, big: big, bigLabel: bigParts.join(", "), sizes: $("#q-sizes").value, youthN: Object.keys(bySize).reduce(function(t, k){ return t + (/^(Youth |\dT$)/.test(k) ? bySize[k] : 0); }, 0), color: $("#q-color").value, dark: dark, method: method, lines: [], setup: [], custom: false, call: null, note: null, deco: "" };
-    if (!P || g.category === "jacket" || g.category === "other") { r.custom = true; return r; }
+    if (!P || g.category === "jacket" || g.category === "jersey" || g.category === "other") { r.custom = true; return r; }
     var own = g.category === "own", gt = 0;
     P.garmentTiers.forEach(function(t, i){ if (qty >= t) gt = i; });
     r.tbd = !own && (!!P.sample || !g.prices);
@@ -1633,11 +1637,14 @@ tbody tr:last-child th, tbody tr:last-child td{border-bottom:0}
     var r = computeEstimate(), m = r.method; lastEst = r;
     $("#e-garment-detail").textContent = r.garment.style ? r.garment.style + " · " + r.garment.name : "";
     $("#e-deco").hidden = r.custom; $("#e-deco2").hidden = r.custom; $("#e-custom").hidden = !r.custom || !P;
+    var jr = r.garment.category === "jersey";
+    $("#e-custom").textContent = jr ? "We'll price jerseys on your quote. Tell us about them below." : "We'll price this one on your quote. Describe it below.";
+    $("#q-notes").placeholder = jr ? "e.g. Baseball, 15 button-front jerseys, navy with white, names and numbers on the back, youth L to adult XL" : "e.g. Navy tees, white logo on the front, names on the back, youth M to adult XL";
     $("#e-screen").hidden = m !== "screen"; $("#e-emb").hidden = m !== "embroidery";
     $("#e-digital").hidden = m !== "digital"; $("#e-applique").hidden = m !== "applique"; $("#e-unsure").hidden = m !== "unsure";
     var head = '<h3>Your estimate</h3><p class="for">' + r.qty.toLocaleString() + ' × ' + esc(garmentLabel(r.garment)) + '</p>';
     var html;
-    if (r.custom) html = head + '<div class="est-call"><p>We\'ll price ' + (r.garment.category === "jacket" ? "letterman jackets" : "this") + ' on your quote.</p></div>';
+    if (r.custom) html = head + '<div class="est-call"><p>We\'ll price ' + (r.garment.category === "jacket" ? "letterman jackets" : r.garment.category === "jersey" ? "jerseys and uniforms" : "this") + ' on your quote.' + (r.garment.category === "jersey" ? ' Tell us the sport, your colors, and whether you need names and numbers.' : '') + '</p></div>';
     else if (r.call || (r.note && !r.total && m !== "digital" && m !== "applique")) html = head + '<div class="est-call"><p>' + esc(r.call || r.note) + '</p></div>';
     else if (m === "digital" || m === "applique") html = head + '<dl class="est-lines"><div><dt>' + esc(r.lines[0][0]) + '</dt><dd>' + (r.lines[0][1] === null ? 'Priced on your quote' : money(r.lines[0][1]) + ' each') + '</dd></div></dl><div class="est-call"><p>' + esc(r.note) + '</p></div>';
     else {
